@@ -270,10 +270,11 @@ def ask(question: str, k: int = K) -> Result:
     # known refs: retrieved docs, the articles retrieved decisions cite, and the matching-decision rows
     known = {h.ref for h in hits} | {a for h in hits for a in h.articles} | {r.ref for r in rows}
     known |= {a for r in rows for a in r.articles_cited or []}
-    # the model's lists miss some refs it cites in the text; decision refs are the ones with a "/"
-    inline = inline_refs(out.answer)
-    docs_cited = out.cited_docs + [r for r in inline if "/" in r]
-    articles_cited = out.cited_articles + [r for r in inline if "/" not in r]
+    # the model's lists miss some refs it cites in the text, and sometimes put articles in cited_docs;
+    # decision refs are the ones with a "/"
+    refs = out.cited_docs + out.cited_articles + inline_refs(out.answer)
+    docs_cited = [r for r in refs if "/" in r]
+    articles_cited = [r for r in refs if "/" not in r]
     return Result(
         question,
         out.answer,
