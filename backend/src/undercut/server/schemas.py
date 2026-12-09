@@ -46,7 +46,13 @@ class AskResponse(BaseModel):
     cited_decisions: list[CitedDecision]
     cited_articles: list[str]
     matching: MatchingCounts | None = None  # null when the question is about one incident or a rule
+    id: str | None = None  # share link id: /s/<id> on the site; null if it could not be stored
     cached: bool = False
+
+
+class SharedQuestionResponse(BaseModel):
+    id: str
+    question: str
 
 
 class CarPositions(BaseModel):

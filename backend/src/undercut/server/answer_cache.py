@@ -3,7 +3,7 @@
 import hashlib
 import logging
 
-from undercut import db
+from undercut import db, shares
 from undercut.config import get_settings
 from undercut.server.schemas import AskResponse
 
@@ -12,8 +12,7 @@ log = logging.getLogger(__name__)
 
 def key(question: str) -> str:
     # Same question with different spacing or case shares an answer. Bump the version when answers change shape.
-    normalised = " ".join(question.lower().split())
-    return "ask:v2:" + hashlib.sha256(normalised.encode()).hexdigest()
+    return "ask:v2:" + hashlib.sha256(shares.normalise(question).encode()).hexdigest()
 
 
 def get(question: str) -> AskResponse | None:

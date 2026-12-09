@@ -1,13 +1,23 @@
 import axios from "axios";
 import type { z } from "zod";
 // relative with .ts so `node --test` (no path aliases) can load this file
-import { askResponseSchema, errorBodySchema, type AskResponse } from "./schemas.ts";
+import { askResponseSchema, errorBodySchema, sharedQuestionSchema, type AskResponse } from "./schemas.ts";
 
 /** Called from the browser, not a Next proxy, so the API's per-IP rate limit sees real client IPs. */
 export const api = axios.create({ baseURL: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000" });
 
 export async function askQuestion(question: string): Promise<AskResponse> {
   return askResponseSchema.parse((await api.post<unknown>("/ask", { question })).data);
+}
+
+/** The question behind a share link (`/s/<id>`); null for an unknown id. Fetched by the server for the page. */
+export async function getSharedQuestion(id: string): Promise<string | null> {
+  try {
+    return sharedQuestionSchema.parse((await api.get<unknown>(`/questions/${encodeURIComponent(id)}`)).data).question;
+  } catch (e) {
+    if (axios.isAxiosError(e) && (e.response?.status === 404 || e.response?.status === 422)) return null;
+    throw e;
+  }
 }
 
 /** `GET path?ref=`, checked against `schema`; null when the decision has none (404). */

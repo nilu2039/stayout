@@ -66,7 +66,7 @@ export function AnswerCard({ data }: { data: AskResponse }) {
           </div>
         )}
         <div className="2xl:col-start-1 2xl:row-start-4">
-          <ShareBar question={data.question} />
+          <ShareBar question={data.question} id={data.id} />
         </div>
       </div>
     </section>

@@ -16,7 +16,7 @@ decision comes with a link to the FIA PDF.
 | Method | `POST` |
 | URL | `/ask` |
 | Authentication | None |
-| Persistent side effects | Stores the response in the Redis answer cache for 24 hours; adds its model cost to today's spend total |
+| Persistent side effects | Stores the response in the Redis answer cache for 24 hours; adds its model cost to today's spend total; stores the question with no expiry for its share link ([/questions/{id}](../questions/get-shared-question.md)), cached answers included |
 | OpenAI calls | 1 embedding + 2 chat calls per uncached question (scope: `gpt-5.4-mini`; answer: `ANSWER_MODEL`, default `gpt-5.4`, about 2 cents); none when cached |
 | Typical latency | 5–15 s uncached (questions across many decisions take longest); milliseconds cached |
 
@@ -50,6 +50,7 @@ curl -X POST http://127.0.0.1:8000/ask \
 | `matching.in_tables` | integer | No | How many of them are multi-driver tables. |
 | `matching.by_outcome` | object | No | Outcome → count (`penalty`, `no_further_action`, `no_penalty`, `administrative`, or `unknown` if not extracted), most first. |
 | `matching.by_penalty_type` | object | No | Penalty type → count (`time_penalty`, `lap_time_deleted`, `none`, …), most first. |
+| `id` | string | Yes | Share link id (8 characters): the site's `/s/<id>`, resolved by [/questions/{id}](../questions/get-shared-question.md). The same for any wording that differs only in case or spacing. `null` if the database write failed. |
 | `cached` | boolean | No | `true` when served from the answer cache. |
 
 Real response for the example above:
@@ -67,6 +68,7 @@ Real response for the example above:
   ],
   "cited_articles": ["ISC App L Ch IV 2d"],
   "matching": null,
+  "id": "zCaxneUh",
   "cached": false
 }
 ```
@@ -158,6 +160,7 @@ says so and cites nothing; this is a 200, not an error.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-09 | New `id` field (short share links); every answered question is stored for its link. |
 | 2026-12-09 | New `matching` field: counts of every decision in the question's scope, from SQL. Driver questions now include multi-driver tables (deleted lap times). Cache key is now `ask:v2:`. |
 | 2026-12-09 | OpenAI errors (expired key, outage, quota) return 503 instead of 500. |
 | 2026-12-05 | Rate limit is now a token bucket: 5 new questions at once (`ASK_BURST`), refilled at 30 an hour; new 429 message. |

@@ -4,10 +4,10 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { track } from "@/lib/analytics";
 
-/** Copy a link that re-asks this question (`/?q=`), or post it on X. */
-export function ShareBar({ question }: { question: string }) {
+/** Copy a link that re-asks this question (`/s/<id>`, or `/?q=` when the API stored no id), or post it on X. */
+export function ShareBar({ question, id }: { question: string; id: string | null }) {
   const [copied, setCopied] = useState(false);
-  const url = `${window.location.origin}/?q=${encodeURIComponent(question)}`;
+  const url = `${window.location.origin}${id ? `/s/${id}` : `/?q=${encodeURIComponent(question)}`}`;
   const post = `https://x.com/intent/post?text=${encodeURIComponent(question)}&url=${encodeURIComponent(url)}`;
 
   async function copy() {

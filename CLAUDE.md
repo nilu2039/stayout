@@ -27,8 +27,11 @@ Open, non-commercial project meant for public use. No F1 logos.
   a server component around the client `ask-panel.tsx`. **File names are kebab-case** (`answer-card.tsx`,
   not `AnswerCard.tsx`). Add shadcn components with `npx shadcn@latest add <name>`.
   `NEXT_PUBLIC_API_URL` (default `http://localhost:8000`) is baked in at build time.
-  Share links are `/?q=<question>`: the page asks it on load (served from the answer cache when warm) and
-  `app/og/route.tsx` draws its link-preview image; `NEXT_PUBLIC_SITE_URL` (default `http://localhost:3000`)
+  Share links are `/s/<id>` (`app/s/[id]/page.tsx`; the server fetches the question from `GET /questions/{id}`;
+  an unknown id shows the landing page); older `/?q=<question>` links still work. Both pages render
+  `components/home.tsx`. The address bar shows `/?q=` while waiting and `/s/<id>` once `/ask` returns its `id`.
+  The page asks the question on load (served from the answer cache when warm) and `app/og/route.tsx` draws
+  its link-preview image (still `/og?q=`, built by the server); `NEXT_PUBLIC_SITE_URL` (default `http://localhost:3000`)
   makes those image URLs absolute. The first cited decision with a replay is shown open above the answer.
   Analytics: PostHog, initialised in `instrumentation-client.ts`; components call only `track` / `trackError`
   from `lib/analytics.ts` (never `posthog-js` directly), so a provider switch touches those two files.
@@ -42,6 +45,9 @@ Open, non-commercial project meant for public use. No F1 logos.
   alias there is `undercut-api`) at `undercut-api.nilanjan.xyz`. Update with `./deploy.sh` (code: rsync, rebuild,
   health check); `./deploy.sh --data` also replaces the server's database with the local one (one transaction) and
   clears the answer cache: run it after the post-race scrape / ingest / embed / extract / fetch-replays.
+  The dump leaves out `shared_questions` (share links are written on the server), so `pg_restore --clean`
+  keeps the server's copy; since the server never runs Alembic, the API creates that table at startup
+  (`shares.ensure_table`). A change to that table needs a hand-run ALTER on the server.
 - `docs/` — `api/` (HTTP API reference, one page per endpoint; keep in sync with `undercut/server/`),
   `parser-choice.md`.
 - `docker-compose.yml` (repo root) — `pgvector/pgvector:pg17` + `redis:7`. `.env` at repo root
@@ -212,7 +218,10 @@ Open, non-commercial project meant for public use. No F1 logos.
     index table. Verify relative links resolve. FastAPI's `/docs` is generated; `docs/api/` is
     the human-written contract.
 - `GET /health`, `GET /search?q=&k=&mode=` (hits only), `POST /ask {"question"}` → answer,
-  `cited_decisions` (ref, title, FIA PDF url), `cited_articles`, `cached`.
+  `cited_decisions` (ref, title, FIA PDF url), `cited_articles`, `matching`, `id`, `cached`;
+  `GET /questions/{id}` → the question behind a share link. `shares.py`: id = first 8 chars of the URL-safe
+  base64 SHA-256 of the normalised question (same normalisation as the cache key), stored after every
+  successful `/ask` (cached too; insert ignored if it exists; a failed write gives `id: null`), never deleted.
 - `/ask` answers are cached in Redis for a day (`ask:v2:<sha256 of the lower-cased question>`) and
   limited per client IP by a token bucket (`db.take_token`, one Lua script in Redis): `ASK_BURST` (5) uncached
   questions at once, refilled at `ASK_LIMIT_PER_HOUR` (30, one every 2 min); 429 when empty.
@@ -225,7 +234,7 @@ Open, non-commercial project meant for public use. No F1 logos.
   docker exec -i undercut-redis-1 redis-cli del` (or bump `v1` in `_cache_key`).
 - Redis is only touched through the typed helpers in `db.py` (`cache_get`, `cache_set`, `take_token`, `add_amount`).
 - Layout: `server/main.py` creates the app and includes one router per resource from `server/routes/`
-  (`health.py`, `search.py`, `ask.py`, `race_positions.py`, `replay.py`); request/response models in `server/schemas.py`; Redis-backed `server/answer_cache.py`,
+  (`health.py`, `search.py`, `ask.py`, `questions.py`, `race_positions.py`, `replay.py`); request/response models in `server/schemas.py`; Redis-backed `server/answer_cache.py`,
   `server/rate_limit.py` and `server/spend_cap.py`. Routes only translate HTTP to `undercut.search` /
   `undercut.answer` calls; logic stays out of them. A new endpoint = a new router module (or a
   route in the matching one), its models in `schemas.py`, a test, and its `docs/api/` page.

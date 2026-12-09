@@ -18,8 +18,12 @@ export const askResponseSchema = z.object({
       by_penalty_type: z.record(z.string(), z.number()),
     })
     .nullable(),
+  /** Share link id: the page's address becomes `/s/<id>`; null if the API could not store it. */
+  id: z.string().nullable(),
   cached: z.boolean(),
 });
+
+export const sharedQuestionSchema = z.object({ id: z.string(), question: z.string() });
 
 export const racePositionsSchema = z.object({
   ref: z.string(),

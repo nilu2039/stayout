@@ -30,6 +30,7 @@ the port, `--reload` restarts on code changes). Postgres and Redis must be runni
 | POST | [/ask](ask/ask-question.md) | Answer a question with cited decisions and articles | 1 embedding + 2 chat calls; none when cached |
 | GET | [/race-positions](race-positions/get-race-positions.md) | Lap-by-lap positions in a decision's race, with the incident lap | No |
 | GET | [/replay](replay/get-replay.md) | Positions and telemetry of the cars around a decision's incident | No |
+| GET | [/questions/{id}](questions/get-shared-question.md) | The question behind a short share link (`/s/<id>` on the site) | No |
 
 FastAPI also serves generated interactive docs at `/docs` and the OpenAPI schema at
 `/openapi.json`. This reference is the human-written contract; the generated schema has no
@@ -136,6 +137,9 @@ Endpoint-specific errors are on each page.
   Do not put personal data in questions.
 - `/ask` responses, including the question text, are stored in Redis for 24 hours. The cache key
   is a SHA-256 hash of the lower-cased question.
+- Every answered question is also stored in Postgres (`shared_questions`) with no expiry, so share links
+  keep working, and anyone with its id can read it through [/questions/{id}](questions/get-shared-question.md).
+  Nothing about who asked is stored with it.
 - Uvicorn's access log records request paths and query strings, so `/search` queries appear in
   the server log; `/ask` bodies do not.
 - After the data is re-ingested, re-embedded or re-extracted, the answer cache must be cleared,
@@ -170,6 +174,7 @@ were checked against the running app on 2026-11-30; the 503s on 2026-12-04.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-09 | New endpoint [/questions/{id}](questions/get-shared-question.md) for short share links; ask returns `id` and stores each answered question. |
 | 2026-12-09 | ask: new `matching` field (SQL counts over the question's scope); driver scopes include multi-driver tables. |
 | 2026-12-09 | ask: OpenAI errors return 503 instead of 500. |
 | 2026-12-05 | ask: rate limit is now a token bucket (5 at once, refilled at 30 an hour); new 429 message. |

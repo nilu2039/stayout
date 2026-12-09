@@ -3,6 +3,8 @@
 #   code:    rsync backend/ + compose.prod.yaml, rebuild and restart the api container.
 #   --data:  also replace the server's database with a dump of the local one (after scrape / ingest / embed /
 #            extract / fetch-replays) and clear the /ask answer cache so old answers aren't served.
+#            shared_questions (share links, written on the server) is left out of the dump, so the restore never
+#            touches the server's copy; the API creates that table at startup if it is missing.
 # Env: DEPLOY_HOST (ssh host, default hushmark), API_URL (default https://undercut-api.nilanjan.xyz).
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -27,7 +29,8 @@ if $WITH_DATA; then
   echo "→ database"
   dump="$(mktemp)"
   trap 'rm -f "$dump"' EXIT
-  docker exec undercut-postgres-1 pg_dump -U undercut -d undercut -Fc --no-owner >"$dump"
+  docker exec undercut-postgres-1 pg_dump -U undercut -d undercut -Fc --no-owner \
+    --exclude-table=shared_questions >"$dump"
   # one transaction: if the restore fails, the server keeps its old data
   ssh "$HOST" "cd ~/undercut && $COMPOSE exec -T postgres \
     pg_restore -U undercut -d undercut --clean --if-exists --no-owner --single-transaction --exit-on-error" <"$dump"
@@ -43,6 +46,7 @@ ssh "$HOST" "curl -fsS --retry 5 --retry-delay 3 --retry-all-errors $API_URL/hea
 echo
 if $WITH_DATA; then
   ssh "$HOST" "cd ~/undercut && $COMPOSE exec -T postgres psql -U undercut -d undercut -Atc \
-    \"select count(*) || ' decisions, ' || count(embedding) || ' embedded' from decisions\""
+    \"select count(*) || ' decisions, ' || count(embedding) || ' embedded, '
+      || (select count(*) from shared_questions) || ' share links' from decisions\""
 fi
 echo "✓ deployed"

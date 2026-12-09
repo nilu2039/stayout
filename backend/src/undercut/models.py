@@ -215,3 +215,13 @@ class TrackOutline(Base):
     season: Mapped[int] = mapped_column(Integer)
     event: Mapped[str] = mapped_column(Text)
     points: Mapped[list[list[int]]] = mapped_column(JSONB)  # [[x, y], ...]
+
+
+class SharedQuestion(Base):
+    """A share link's question (shares.py): `/s/<id>` re-asks it. Kept by `deploy.sh --data`."""
+
+    __tablename__ = "shared_questions"
+
+    id: Mapped[str] = mapped_column(String(8), primary_key=True)
+    question: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

@@ -11,7 +11,8 @@ import { errorMessage } from "@/lib/api";
 import { questionSchema } from "@/lib/schemas";
 
 /** The question box and what it returns: a status line while waiting, then the answer or an error.
- * A shared link (`/?q=`) asks its question on load; every question asked goes into the address bar.
+ * A shared link (`/s/<id>`, or an older `/?q=`) asks its question on load; every question asked goes into the address
+ * bar, as `/?q=` while waiting and as `/s/<id>` once answered.
  * On wide screens, once a question is asked, `intro` and the box become a sticky left pane beside the answer
  * (`data-split`, which the page and hero read through `has-`/`group-` variants).
  * `aside` (beside the box from `lg`, under it on phones) and `home` (under both) show only on the landing
@@ -29,7 +30,11 @@ export function AskPanel({ initialQuestion, intro, aside, home }: {
   function run(q: string, source: "form" | "shared_link") {
     track("question_submitted", { source, question: q, question_length: q.length });
     ask.mutate(q, {
-      onSuccess: (data) => track("answer_received", { source, cached: data.cached, cited_decisions: data.cited_decisions.length }),
+      onSuccess: (data) => {
+        // the short link replaces the long `?q=` one as soon as the API has stored the question
+        if (data.id) window.history.replaceState(null, "", `/s/${data.id}`);
+        track("answer_received", { source, cached: data.cached, cited_decisions: data.cited_decisions.length });
+      },
       onError: (error) => track("answer_failed", { source, status: axios.isAxiosError(error) ? error.response?.status ?? null : null }),
     });
   }

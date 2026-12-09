@@ -10,7 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 from langchain_core.messages.ai import UsageMetadata
 
-from undercut import answer, db, laps, replays, search
+from undercut import answer, db, laps, replays, search, shares
 from undercut.answer import CitedDecision, Result, Scope, Tally
 from undercut.config import get_settings
 from undercut.search import Hit
@@ -60,6 +60,15 @@ def client(monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     monkeypatch.setattr(db, "take_token", take_token)
     monkeypatch.setattr(db, "add_amount", add_amount)
     monkeypatch.setattr(answer, "ask", ask)
+    shared: dict[str, str] = {}
+
+    def save(question: str) -> str:
+        sid = shares.share_id(question)
+        shared.setdefault(sid, question)  # first wording wins, like the real insert
+        return sid
+
+    monkeypatch.setattr(shares, "save", save)
+    monkeypatch.setattr(shares, "question", shared.get)
     yield TestClient(app)
 
 
@@ -85,6 +94,33 @@ def test_ask_answers_then_serves_from_cache(client: TestClient) -> None:
     again = client.post("/ask", json={"question": "  what did HADJAR get in vegas? "})
     assert again.json()["cached"] is True
     assert len(CALLS) == 1
+    assert again.json()["id"] == body["id"] == shares.share_id("What did Hadjar get in Vegas?")
+
+
+def test_shared_question(client: TestClient) -> None:
+    sid = client.post("/ask", json={"question": "What did Hadjar get in Vegas?"}).json()["id"]
+    res = client.get(f"/questions/{sid}")
+    assert res.status_code == 200
+    assert res.json() == {"id": sid, "question": "What did Hadjar get in Vegas?"}
+    assert client.get("/questions/AAAAAAAA").status_code == 404
+    assert client.get("/questions/short").status_code == 422
+
+
+def test_ask_without_share_link_when_database_fails(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def save(question: str) -> None:
+        return None
+
+    monkeypatch.setattr(shares, "save", save)
+    res = client.post("/ask", json={"question": "What did Hadjar get in Vegas?"})
+    assert res.status_code == 200 and res.json()["id"] is None
+
+
+def test_share_id_ignores_case_and_spacing() -> None:
+    sid = shares.share_id("What did Hadjar get in Vegas?")
+    assert len(sid) == 8 and sid == shares.share_id("  what did HADJAR   get in vegas? ")
+    assert sid != shares.share_id("What did Hadjar get in Monaco?")
 
 
 def test_ask_rate_limit(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
