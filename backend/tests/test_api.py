@@ -4,6 +4,8 @@ import datetime as dt
 from collections.abc import Iterator
 from typing import Any
 
+import httpx2
+import openai
 import pytest
 from fastapi.testclient import TestClient
 from langchain_core.messages.ai import UsageMetadata
@@ -106,6 +108,15 @@ def test_ask_refuses_when_redis_is_down(client: TestClient, monkeypatch: pytest.
         monkeypatch.setattr(db, name, down)
     res = client.post("/ask", json={"question": "What did Hadjar get in Vegas?"})
     assert res.status_code == 503 and CALLS == []  # the spend cap can't be checked, so no model call
+
+
+def test_ask_model_failure_is_503(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    def fail(question: str, k: int = 12) -> Result:
+        raise openai.APIConnectionError(request=httpx2.Request("POST", "https://api.openai.com"))
+
+    monkeypatch.setattr(answer, "ask", fail)
+    res = client.post("/ask", json={"question": "What did Hadjar get in Vegas?"})
+    assert res.status_code == 503 and "unavailable" in res.json()["detail"]
 
 
 def test_ask_daily_spend_cap(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -7,7 +7,7 @@ every fact points at a real decision or article.
 
 | Metadata | Value |
 | --- | --- |
-| Last updated | 2026-12-05 |
+| Last updated | 2026-12-09 |
 | Scope | Current implementation: health, search, ask, race positions, replay |
 | Base URL | Live: `https://undercut-api.nilanjan.xyz`; local: `http://127.0.0.1:8000` |
 | API version | No version prefix; FastAPI app version `0.1.0` |
@@ -106,7 +106,7 @@ Validation and routing errors use FastAPI's default JSON shape, with a `detail` 
 | 404 | `{"detail": "Not Found"}` | Unknown path. Check the path. |
 | 405 | `{"detail": "Method Not Allowed"}` | Known path, wrong method, including `HEAD`. |
 | 429 | `{"detail": "limit reached: 5 new questions at once, then 30 per hour; try again in a few minutes"}` | `/ask` only: this IP used its burst of uncached questions (5, refilled at 30 an hour). Wait a few minutes or ask a cached question. |
-| 503 | `{"detail": "…"}` | `/ask` only: today's spend cap is reached, or Redis is down so it can't be checked. See [ask errors](ask/ask-question.md#error-responses). |
+| 503 | `{"detail": "…"}` | `/ask` only: today's spend cap is reached, Redis is down so it can't be checked, or the OpenAI call failed. See [ask errors](ask/ask-question.md#error-responses). |
 | 500 | Plain text `Internal Server Error` (`text/plain`) | Database, Redis (for `/health`), OpenAI or an unexpected failure. Details are withheld. Retry later; the endpoints write nothing permanent, so retries are safe. |
 
 Endpoint-specific errors are on each page.
@@ -170,6 +170,7 @@ were checked against the running app on 2026-11-30; the 503s on 2026-12-04.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-09 | ask: OpenAI errors return 503 instead of 500. |
 | 2026-12-05 | ask: rate limit is now a token bucket (5 at once, refilled at 30 an hour); new 429 message. |
 | 2026-12-04 | Live base URL `https://undercut-api.nilanjan.xyz`; its CORS origin and proxy setup. |
 | 2026-12-04 | New endpoint: [/replay](replay/get-replay.md) (OpenF1 incident replays). |

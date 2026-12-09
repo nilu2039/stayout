@@ -6,7 +6,7 @@ decision comes with a link to the FIA PDF.
 
 | Metadata | Value |
 | --- | --- |
-| Last updated | 2026-12-05 |
+| Last updated | 2026-12-09 |
 | Availability | All environments |
 
 ## Endpoint and access
@@ -76,7 +76,7 @@ says so and cites nothing; this is a 200, not an error.
 | 422 | Validation error, `loc: ["body"]` | Missing body, a non-object body, or malformed JSON (`type: "json_invalid"`). | Send `{"question": "…"}` as JSON. |
 | 429 | `{"detail": "limit reached: 5 new questions at once, then 30 per hour; try again in a few minutes"}` | This client IP has used its burst of `ASK_BURST` uncached questions and they have not refilled yet (one comes back every 3600 / `ASK_LIMIT_PER_HOUR` seconds, 2 minutes by default). | Wait a few minutes; cached questions still work. |
 | 503 | `{"detail": "today's budget for new answers is used up; try again after midnight UTC"}` | Model spend on uncached answers today (all clients together) reached `ASK_DAILY_SPEND_CAP_USD`. | Try again after midnight UTC; cached questions still work. |
-| 503 | `{"detail": "new answers are unavailable right now; try again later"}` | Redis is down, so the spend cap can't be checked. | Retry later. |
+| 503 | `{"detail": "new answers are unavailable right now; try again later"}` | Redis is down, so the spend cap can't be checked; or the OpenAI call failed (expired key, outage, quota). | Retry later. |
 | 500 | Plain text `Internal Server Error` | OpenAI failed (for example no `OPENAI_API_KEY`), or the database is down. | Retry later. Nothing is cached, but the attempt uses up a rate-limit token and any model calls already made count towards the daily spend. |
 
 ## Rate limit, spend cap and caching
@@ -96,6 +96,9 @@ says so and cites nothing; this is a 200, not an error.
   embedding (a fraction of a cent) is not counted.
 - **Redis down:** the cache and rate limit are skipped (logged), but the spend cap can't be checked,
   so the question is refused with 503 and no model is called.
+- **OpenAI fails:** any OpenAI API error (expired key, outage, quota) is logged and returned as
+  503 with the same body as Redis down, not a 500 (a 500 carries no CORS headers, so browsers see
+  only a network error).
 
 ## Backend workflow
 
@@ -147,6 +150,7 @@ says so and cites nothing; this is a 200, not an error.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-09 | OpenAI errors (expired key, outage, quota) return 503 instead of 500. |
 | 2026-12-05 | Rate limit is now a token bucket: 5 new questions at once (`ASK_BURST`), refilled at 30 an hour; new 429 message. |
 | 2026-12-04 | Evidence links point to `backend/` (folder renamed from `api/`). |
 | 2026-12-04 | Daily spend cap (503 when reached); Redis down now refuses new questions instead of answering without limits. |

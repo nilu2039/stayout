@@ -1,9 +1,13 @@
-from fastapi import APIRouter, Request
+import logging
+
+import openai
+from fastapi import APIRouter, HTTPException, Request
 
 from undercut import answer
 from undercut.server import answer_cache, rate_limit, spend_cap
 from undercut.server.schemas import AskRequest, AskResponse, CitedDecision
 
+log = logging.getLogger(__name__)
 router = APIRouter(tags=["ask"])
 
 
@@ -15,8 +19,14 @@ def ask(body: AskRequest, request: Request) -> AskResponse:
     rate_limit.enforce(request)
     spend_cap.check()
 
-    with spend_cap.track():
-        result = answer.ask(body.question)
+    try:
+        with spend_cap.track():
+            result = answer.ask(body.question)
+    except (
+        openai.APIError
+    ) as e:  # expired key, outage, quota: a 503 the page can show (a 500 has no CORS headers)
+        log.error("model call failed: %s", e)
+        raise HTTPException(503, "new answers are unavailable right now; try again later") from e
     response = AskResponse(
         question=body.question,
         answer=result.answer,
