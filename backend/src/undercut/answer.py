@@ -11,13 +11,14 @@ dropped (and logged), so every cited ref points at a real retrieved document.
 
 import logging
 import re
+from collections import Counter
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any
 
 from langchain_openai import ChatOpenAI
 from pydantic import BaseModel, Field, SecretStr
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.orm import Session
 
 from undercut.config import get_settings
@@ -79,12 +80,25 @@ outcome). Whenever you cite a decision, also cite the article(s) it was decided 
 "Articles cited" (or "articles" in the table), e.g. [B1.8.6]. For a rule question cite the regulation
 article itself, not only a guideline. If the documents don't answer the question, say so instead of
 guessing. Guidelines (refs starting PG. or DSG.) are guidance, not regulations. A MATCHING DECISIONS
-table, when present, lists every 2026 decision of the asked-about kind or driver: use it for counts and
-consistency. The reader never sees these documents: don't mention the table, the context or "the documents
-provided"; say "in 2026" or "the stewards' decisions" instead. Be concise.
+table, when present, lists 2026 decisions of the asked-about kind or driver: use it for consistency. Take
+every total from COUNTS, which covers all matching decisions, and never count table rows yourself: the
+table can be cut short. Give the number of decisions as COUNTS has it ("12 decisions, 5 of them time
+penalties"), not your own subset. A multi-driver table (deleted lap times, SC2-SC1 times) is one decision
+naming several drivers. The reader never sees these documents: don't mention the table, COUNTS, the
+context or "the documents provided"; say "in 2026" or "the stewards' decisions" instead. Be concise.
 """
     + GLOSSARY
 )
+
+
+@dataclass
+class Tally:
+    """Counts over every matching decision, from SQL: the table stops at MAX_TABLE_ROWS, and models miscount."""
+
+    total: int
+    in_tables: int  # multi-driver decisions (deleted lap times, SC2-SC1 times): one row, several drivers
+    by_outcome: dict[str, int]
+    by_penalty_type: dict[str, int]
 
 
 @dataclass
@@ -102,6 +116,7 @@ class Result:
     cited_articles: list[str]
     hits: list[Hit]
     scope: Scope
+    tally: Tally | None = None  # counts over every matching decision, when the question has a scope
     context: str = ""  # the documents the model was given (the eval checks claims against it)
 
     @property
@@ -132,12 +147,9 @@ def _structured(schema: type[BaseModel], system: str, user: str, chat: ChatOpenA
 def scope(question: str) -> Scope:
     with Session(get_engine()) as session:
         events = list(session.scalars(select(Decision.event).distinct().order_by(Decision.event)))
-        drivers = list(
-            session.scalars(
-                select(Decision.driver).where(Decision.driver.is_not(None)).distinct().order_by(Decision.driver)
-            )
-        )
-    prompt = SCOPE_PROMPT.format(events="; ".join(events), drivers="; ".join(d for d in drivers if d))
+        name = func.unnest(Decision.drivers)
+        drivers = list(session.scalars(select(name).distinct().order_by(name)))
+    prompt = SCOPE_PROMPT.format(events="; ".join(events), drivers="; ".join(drivers))
     out = _structured(Scope, prompt, question)
     if not isinstance(out, Scope):
         raise TypeError(f"unexpected structured output: {type(out).__name__}")
@@ -146,36 +158,87 @@ def scope(question: str) -> Scope:
     return out
 
 
-def matching(s: Scope) -> list[Decision]:
-    """Every decision of the scoped offence types and/or drivers (and events), oldest first.
+def _filters(s: Scope) -> list[ColumnElement[bool]]:
+    """WHERE clauses for the scoped offence types and/or drivers (and events); empty = no table.
 
-    Driver decisions in multi-driver tables have no `driver` and are missed.
+    Drivers match `drivers`, so a driver's rows in multi-driver tables (deleted lap times) count too.
     """
     if not s.offence_types and not s.drivers:
         return []
-    query = select(Decision)
+    where: list[ColumnElement[bool]] = []
     if s.offence_types:
-        query = query.where(Decision.offence_type.in_(s.offence_types))
+        where.append(Decision.offence_type.in_(s.offence_types))
     if s.drivers:
-        query = query.where(Decision.driver.in_(s.drivers))
+        where.append(Decision.drivers.overlap(s.drivers))
     if s.events:
-        query = query.where(Decision.event.in_(s.events))
-    query = query.order_by(Decision.date.nulls_last(), Decision.event, Decision.doc_number).limit(
-        MAX_TABLE_ROWS
+        where.append(Decision.event.in_(s.events))
+    return where
+
+
+def matching(s: Scope) -> list[Decision]:
+    """The first MAX_TABLE_ROWS matching decisions: single-driver ones first, then oldest first."""
+    if not (where := _filters(s)):
+        return []
+    query = (
+        select(Decision)
+        .where(*where)
+        .order_by(Decision.driver.is_(None), Decision.date.nulls_last(), Decision.event, Decision.doc_number)
+        .limit(MAX_TABLE_ROWS)
     )
     with Session(get_engine()) as session:
         return list(session.scalars(query))
 
 
-def table(rows: list[Decision]) -> str:
+def tally(s: Scope) -> Tally | None:
+    if not (where := _filters(s)):
+        return None
+    in_table = Decision.driver.is_(None)
+    query = (
+        select(Decision.outcome, Decision.penalty_type, in_table, func.count())
+        .where(*where)
+        .group_by(Decision.outcome, Decision.penalty_type, in_table)
+    )
+    outcomes: Counter[str] = Counter()
+    penalties: Counter[str] = Counter()
+    total = tables = 0
+    with Session(get_engine()) as session:
+        for outcome, penalty, is_table, n in session.execute(query).tuples():
+            outcomes[outcome or "unknown"] += n
+            penalties[penalty or "unknown"] += n
+            total += n
+            tables += n if is_table else 0
+    return Tally(total, tables, dict(outcomes.most_common()), dict(penalties.most_common()))
+
+
+def counts(t: Tally) -> str:
+    def join(c: dict[str, int]) -> str:
+        return ", ".join(f"{k} {n}" for k, n in c.items())
+
+    return (
+        f"COUNTS (all {t.total} matching decisions; {t.in_tables} of them are multi-driver tables"
+        f" such as deleted lap times):\noutcome: {join(t.by_outcome)}\npenalty type: {join(t.by_penalty_type)}"
+    )
+
+
+def row_drivers(r: Decision, asked: list[str]) -> str:
+    """A table row's drivers: the asked-about ones (else the first 3), then "+N" for the rest."""
+    shown = [d for d in r.drivers if d in asked] or r.drivers[:3]
+    more = len(r.drivers) - len(shown)
+    return ", ".join(shown) + (f" +{more} others" if more else "") or "-"
+
+
+def table(rows: list[Decision], asked: list[str]) -> str:
     lines = [
-        f"[{r.ref}] {r.title} | driver: {r.driver or '-'} | session: {r.session or '-'} | outcome: {r.outcome}"
+        f"[{r.ref}] {r.title} | drivers: {row_drivers(r, asked)} | session: {r.session or '-'}"
+        f" | outcome: {r.outcome}"
         f" | penalty: {r.penalty_type} {r.penalty_value or ''}"
         + (f" | {r.penalty_points} penalty points" if r.penalty_points else "")
         + f" | articles: {', '.join(r.articles_cited or []) or '-'}"
         for r in rows
     ]
-    note = f" (first {MAX_TABLE_ROWS} only)" if len(rows) == MAX_TABLE_ROWS else ""
+    note = (
+        f" (first {MAX_TABLE_ROWS} only: single-driver decisions first)" if len(rows) == MAX_TABLE_ROWS else ""
+    )
     return f"MATCHING DECISIONS{note}:\n" + "\n".join(lines)
 
 
@@ -193,7 +256,7 @@ def context(hits: list[Hit]) -> str:
             points = f", {d.penalty_points} penalty points" if d.penalty_points else ""
             blocks.append(
                 f"[{ref}] DECISION: {d.title}\n"
-                f"Driver: {d.driver or '-'} ({d.team or '-'}); session: {d.session or '-'}\n"
+                f"Drivers: {', '.join(d.drivers) or '-'} ({d.team or '-'}); session: {d.session or '-'}\n"
                 f"Offence: {d.offence_type}; outcome: {d.outcome}; penalty: {d.penalty_type}"
                 f" {d.penalty_value or ''}{points}\n"
                 f"Articles cited: {', '.join(d.articles_cited or []) or '-'}\n"
@@ -260,10 +323,11 @@ def answer_llm() -> ChatOpenAI:
 def ask(question: str, k: int = K) -> Result:
     s = scope(question)
     rows = matching(s)
+    t = tally(s)
     hits = search(question, k)
     docs = context(hits)
-    if rows:
-        docs = f"{table(rows)}\n\n---\n\n{docs}"
+    if rows and t:
+        docs = f"{counts(t)}\n\n{table(rows, s.drivers)}\n\n---\n\n{docs}"
     out = _structured(Answer, INSTRUCTIONS, f"Documents:\n\n{docs}\n\nQuestion: {question}", answer_llm())
     if not isinstance(out, Answer):
         raise TypeError(f"unexpected structured output: {type(out).__name__}")
@@ -282,5 +346,6 @@ def ask(question: str, k: int = K) -> Result:
         keep_known(articles_cited, known),
         hits,
         s,
+        t,
         docs,
     )

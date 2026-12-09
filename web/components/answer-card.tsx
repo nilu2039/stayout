@@ -7,7 +7,21 @@ import { Badge } from "@/components/ui/badge";
 import type { AskResponse } from "@/lib/schemas";
 
 const label = "font-mono text-xs tracking-widest uppercase";
+const PENALTY = { none: "no penalty", unknown: "not extracted" } as Record<string, string>;
 const FEW = 2; // up to this many cited decisions, the question is about one incident: open with its replay
+
+/** The API's count of every matching decision, so totals never rest on the model's arithmetic. */
+function Tally({ m }: { m: NonNullable<AskResponse["matching"]> }) {
+  const parts = Object.entries(m.by_penalty_type).map(([k, n]) => `${n} ${PENALTY[k] ?? k.replaceAll("_", " ")}`);
+  return (
+    <p className={`${label} mt-3 text-muted-foreground`}>
+      <span className="text-foreground">
+        {m.total} matching decision{m.total === 1 ? "" : "s"} in 2026
+      </span>
+      {m.in_tables > 0 && ` (${m.in_tables} multi-driver)`} · {parts.join(" · ")}
+    </p>
+  );
+}
 
 /** Question, verdict, the cases, then every source folded away at the bottom. */
 export function AnswerCard({ data }: { data: AskResponse }) {
@@ -22,6 +36,7 @@ export function AnswerCard({ data }: { data: AskResponse }) {
           Stewards&apos; verdict
         </span>
         <h2 className="mt-2 font-display text-[1.75rem] leading-tight font-bold italic">{data.question}</h2>
+        {data.matching && <Tally m={data.matching} />}
       </div>
       {/* 2xl: text on the left, the replay and sources in a column on the right (rows: replay, sources, rest, share) */}
       <div className="p-6 2xl:grid 2xl:grid-cols-[minmax(0,1fr)_26rem] 2xl:grid-rows-[auto_auto_1fr_auto] 2xl:gap-x-8">

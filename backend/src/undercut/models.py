@@ -23,6 +23,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
+from sqlalchemy.dialects import postgresql
 from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -115,6 +116,7 @@ class Decision(Base):
         Index("ix_decisions_tsv", "tsv", postgresql_using="gin"),
         Index("ix_decisions_articles", "articles_cited", postgresql_using="gin"),
         Index("ix_decisions_ref", "ref", unique=True),
+        Index("ix_decisions_drivers", "drivers", postgresql_using="gin"),
         Index(
             "ix_decisions_embedding",
             "embedding",
@@ -141,6 +143,9 @@ class Decision(Base):
     driver: Mapped[str | None] = mapped_column(Text)
     car_number: Mapped[int | None] = mapped_column(Integer)
     team: Mapped[str | None] = mapped_column(Text)
+    # Every driver the decision is about: `driver`, or the Driver column of its tables (deleted lap times,
+    # SC2-SC1 times), or the driver of the car in a "Car 30" title. Scope matches drivers on this column.
+    drivers: Mapped[list[str]] = mapped_column(postgresql.ARRAY(Text), server_default="{}")  # has .overlap()
     # Filled by LLM extraction (decisions/extract.py, `undercut extract`):
     offence_type: Mapped[str | None] = mapped_column(Text)
     articles_cited: Mapped[list[str] | None] = mapped_column(ARRAY(Text))

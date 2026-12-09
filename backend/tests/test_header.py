@@ -5,7 +5,7 @@ from datetime import date, time
 
 import pytest
 
-from undercut.decisions.header import citations, is_decision, parse_body, parse_header
+from undercut.decisions.header import citations, is_decision, listed_drivers, parse_body, parse_header
 
 NB = "\xa0"
 
@@ -123,6 +123,29 @@ def test_multi_driver_table_has_no_driver_or_team():
     text = "No / Driver\nCompetitor\nTime of Day\nLap Time\n1 14 27 Nico Hulkenberg\nAudi Revolut F1 Team\nDecision\nDeleted."
     b = parse_body(text)
     assert (b.car_number, b.driver, b.team) == (None, None, None)
+
+
+def test_listed_drivers():
+    # pymupdf4llm Markdown of a deleted-lap-times table (Miami doc 89), a driver listed twice
+    md = """**Fact** The F1 cars below did not use the track.
+
+|**No.**|**Turn**|**Car**|**Driver**|**Competitor**|**Time of Day**|**Lap Time**|
+|---|---|---|---|---|---|---|
+|1|15|81|Oscar Piastri|McLaren Mastercard F1 Team|13:13:19|2:11.907|
+|**2**|5|18|Lance Stroll|Aston Martin Aramco F1 Team|13:34:39|1:36.371|
+|3|17|18|Lance Stroll|Aston Martin Aramco F1 Team|13:32:27|1:40.953|
+
+|**From**|The Stewards|**Document**|89|
+|---|---|---|---|
+"""
+    assert listed_drivers(md) == ["Oscar Piastri", "Lance Stroll"]
+    assert listed_drivers("|**From**|The Stewards|\n|---|---|") == []
+
+
+def test_listed_drivers_permission_to_start():
+    md = "F1 Cars are eligible to start the Race: \n\n1. 87 - Oliver Bearman – TGR Haas F1 Team \n\n2. 18 - Lance Stroll – Aston Martin Aramco F1 Team \n"
+    assert listed_drivers(md) == ["Oliver Bearman", "Lance Stroll"]
+    assert listed_drivers("6 - Isack Hadjar – Oracle Red Bull Racing") == ["Isack Hadjar"]
 
 
 def test_decision_without_reason_stops_at_boilerplate():

@@ -145,6 +145,36 @@ def parse_body(text: str) -> Body:
     )
 
 
+# A single car in a title: "Decision - Car 30 - Permission to start".
+TITLE_CAR = re.compile(r"\bCar (\d+)\b")
+
+
+# A listed car in permission-to-start decisions: "1. 87 - Oliver Bearman – TGR Haas F1 Team".
+LISTED_CAR = re.compile(r"^(?:\d+\.\s+)?\d+\s+-\s+(.+?)\s+–\s+\S")
+
+
+def listed_drivers(markdown: str) -> list[str]:
+    """Drivers a decision lists, in order, unique: the Driver column of its tables (deleted lap times, SC2-SC1
+    times) or "87 - Oliver Bearman – TGR Haas F1 Team" lines (permission to start).
+
+    Reads pymupdf4llm's Markdown tables: a header row with a "Driver" cell, then one row per entry.
+    """
+    found: list[str] = []
+    col: int | None = None
+    for ln in markdown.splitlines():
+        if not ln.startswith("|"):
+            col = None
+            if listed := LISTED_CAR.match(ln.strip()):
+                found.append(listed[1])
+            continue
+        cells = [c.replace("*", "").strip() for c in ln.strip().strip("|").split("|")]
+        if "Driver" in cells:
+            col = cells.index("Driver")
+        elif col is not None and col < len(cells) and cells[col] and not cells[col].startswith("---"):
+            found.append(cells[col])
+    return list(dict.fromkeys(found))
+
+
 def is_decision(header: Header | None, body: Body, title: str) -> bool:
     """A stewards' decision: from the stewards, and either a Decision field or a decision title.
 

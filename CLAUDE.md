@@ -168,6 +168,10 @@ Open, non-commercial project meant for public use. No F1 logos.
   (same form as the Penalty Guidelines), Code articles → `ISC 12.4.1e`.
   `driver`, `car_number`, `team` come from the "No / Driver" and "Competitor" lines (single-
   driver decisions only; in multi-driver tables "Competitor" heads the table, so they stay NULL).
+  `drivers` (text[], GIN) lists everyone the decision is about: `[driver]`, else the Driver column of its
+  Markdown tables or "87 - Oliver Bearman – Team" lines (`header.listed_drivers`), else the driver of the car
+  in a "Car 30" title (`pipeline.fill_title_drivers`, from the season's other decisions). 536 of 539 filled;
+  empty: one headerless table (Canada FP1 doc 24), a driver change, a session stop.
   `uv run undercut ingest-decisions` replaces rows by source URL, which wipes embeddings,
   extractions and replays for those rows; then run `uv run undercut embed`, `uv run undercut extract`
   and `uv run undercut fetch-replays` (each only processes rows still missing).
@@ -209,7 +213,7 @@ Open, non-commercial project meant for public use. No F1 logos.
     the human-written contract.
 - `GET /health`, `GET /search?q=&k=&mode=` (hits only), `POST /ask {"question"}` → answer,
   `cited_decisions` (ref, title, FIA PDF url), `cited_articles`, `cached`.
-- `/ask` answers are cached in Redis for a day (`ask:v1:<sha256 of the lower-cased question>`) and
+- `/ask` answers are cached in Redis for a day (`ask:v2:<sha256 of the lower-cased question>`) and
   limited per client IP by a token bucket (`db.take_token`, one Lua script in Redis): `ASK_BURST` (5) uncached
   questions at once, refilled at `ASK_LIMIT_PER_HOUR` (30, one every 2 min); 429 when empty.
   `server/spend_cap.py`: the model cost of each uncached answer (LangChain usage metadata priced with
@@ -234,9 +238,15 @@ Open, non-commercial project meant for public use. No F1 logos.
 ## Answers (`answer.py`)
 - `uv run undercut ask "question"`: first a small call maps the question to `Scope` (offence
   types from the extraction categories, events, drivers); for questions across decisions every matching
-  decision comes from SQL as a MATCHING DECISIONS table (max 60 rows). Drivers come from the `driver` column,
-  so a driver's decisions inside multi-driver tables (181 of 523 rows have no driver) are missed. Before
-  drivers were added, "all Hamilton penalties" got no table and listed 9 of his 13 from search alone. Then hybrid search (top 12) → context blocks (decisions with
+  decision comes from SQL as a MATCHING DECISIONS table (max 60 rows, single-driver decisions first; other
+  drivers of a table row shown as "+N others") under a COUNTS block (`tally`: total, multi-driver tables, by
+  outcome and penalty type, SQL GROUP BY over every match, no row limit). The prompt says to take totals from
+  COUNTS, never count rows; `/ask` returns the same counts as `matching` and the web shows them under the
+  question, so the reader sees the true numbers whatever the prose says. (Before Dec 9 the table alone, cut
+  at 60, was all the model had: track limits match 121.) Drivers match the `drivers` array, so table rows
+  count: Hamilton matches 84 (20 own + 64 lap-deletion / SC2-SC1 tables), not 20. Subset after (Dec 9, `--only precedent
+  --only consistency --only drv-001 --claims`, gpt-5.4, 1 run, $0.36): 0.98 / 0.94 / 0.93, claims 2 in 2/10 (one
+  invented Qatar row, one a checker quibble over restating COUNTS); drv-001 points 1.00. Then hybrid search (top 12) → context blocks (decisions with
   driver, session, extracted offence/penalty/points/outcome, cited articles, decision and first
   1,500 chars of reasons; regulation/guideline chunks with text) → OpenAI `ANSWER_MODEL` (default `gpt-5.4`)
   structured output: answer with inline `[ref]` citations + `cited_docs` + `cited_articles` (refs cited

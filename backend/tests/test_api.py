@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from langchain_core.messages.ai import UsageMetadata
 
 from undercut import answer, db, laps, replays, search
-from undercut.answer import CitedDecision, Result, Scope
+from undercut.answer import CitedDecision, Result, Scope, Tally
 from undercut.config import get_settings
 from undercut.search import Hit
 from undercut.server import spend_cap
@@ -45,6 +45,7 @@ def client(monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
             ["B5.13.2"],
             [],
             Scope(offence_types=[], events=[], drivers=[]),
+            Tally(3, 1, {"penalty": 2, "no_further_action": 1}, {"time_penalty": 2, "none": 1}),
         )
 
     def cache_set(key: str, value: str, ttl_seconds: int) -> None:
@@ -74,6 +75,12 @@ def test_ask_answers_then_serves_from_cache(client: TestClient) -> None:
         }
     ]
     assert body["cited_articles"] == ["B5.13.2"] and body["cached"] is False
+    assert body["matching"] == {
+        "total": 3,
+        "in_tables": 1,
+        "by_outcome": {"penalty": 2, "no_further_action": 1},
+        "by_penalty_type": {"time_penalty": 2, "none": 1},
+    }
 
     again = client.post("/ask", json={"question": "  what did HADJAR get in vegas? "})
     assert again.json()["cached"] is True

@@ -109,6 +109,9 @@ column, in the same order.
 The model writes plain lines; `lib/blocks.ts` turns them into a layout (no backend change). Top to bottom:
 
 1. **Kerb, "STEWARDS' VERDICT", the question** as the card's title, so a shared screenshot explains itself.
+   For a question across decisions, a mono label line under it gives the API's counts (`matching`):
+   "84 matching decisions in 2026 (64 multi-driver) · 59 lap time deleted · 5 time penalty …". The totals come
+   from SQL, not the model, so they stay on the card even when the prose says something else.
 2. **Opening replay** only when the answer cites **1–2 decisions** (`FEW`): the question is about one
    incident. For broader questions a single replay would show a random crash first.
 3. **Verdict**: the first paragraph, larger and bright. A paragraph with **more than 3 citations**

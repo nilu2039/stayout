@@ -11,9 +11,9 @@ log = logging.getLogger(__name__)
 
 
 def key(question: str) -> str:
-    # Same question with different spacing or case shares an answer. Bump v1 when answers change shape.
+    # Same question with different spacing or case shares an answer. Bump the version when answers change shape.
     normalised = " ".join(question.lower().split())
-    return "ask:v1:" + hashlib.sha256(normalised.encode()).hexdigest()
+    return "ask:v2:" + hashlib.sha256(normalised.encode()).hexdigest()
 
 
 def get(question: str) -> AskResponse | None:

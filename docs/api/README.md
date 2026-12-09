@@ -170,6 +170,7 @@ were checked against the running app on 2026-11-30; the 503s on 2026-12-04.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-09 | ask: new `matching` field (SQL counts over the question's scope); driver scopes include multi-driver tables. |
 | 2026-12-09 | ask: OpenAI errors return 503 instead of 500. |
 | 2026-12-05 | ask: rate limit is now a token bucket (5 at once, refilled at 30 an hour); new 429 message. |
 | 2026-12-04 | Live base URL `https://undercut-api.nilanjan.xyz`; its CORS origin and proxy setup. |

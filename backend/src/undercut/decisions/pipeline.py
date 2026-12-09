@@ -17,7 +17,14 @@ from sqlalchemy.orm import Session
 
 from undercut.config import Settings, get_settings
 from undercut.db import get_engine
-from undercut.decisions.header import citations, is_decision, parse_body, parse_header
+from undercut.decisions.header import (
+    TITLE_CAR,
+    citations,
+    is_decision,
+    listed_drivers,
+    parse_body,
+    parse_header,
+)
 from undercut.models import Decision
 from undercut.parsing.pdf import open_pdf, page_text, pages, to_markdown
 
@@ -32,6 +39,7 @@ def _row(entry: dict[str, Any], settings: Settings) -> dict[str, Any] | None:
     if header is None or not is_decision(header, body, entry["title"]):
         return None
     cited = citations("\n".join(filter(None, [body.infringement, body.decision, body.reason])))
+    full_text = to_markdown(path)
     return {
         "season": entry["season"],
         "doc_number": header.doc_number or entry["doc_number"],
@@ -40,6 +48,7 @@ def _row(entry: dict[str, Any], settings: Settings) -> dict[str, Any] | None:
         "driver": body.driver,
         "car_number": body.car_number,
         "team": body.team,
+        "drivers": [body.driver] if body.driver else listed_drivers(full_text),
         "date": header.date,
         "time": header.time,
         "addressed_to": header.to or None,
@@ -47,11 +56,20 @@ def _row(entry: dict[str, Any], settings: Settings) -> dict[str, Any] | None:
         "articles_cited": cited or None,
         "decision_text": body.decision,
         "reason_text": body.reason,
-        "full_text": to_markdown(path),
+        "full_text": full_text,
         "source_url": entry["url"],
         "source_pdf": str(path.relative_to(settings.data_dir)),
         "fetched_at": datetime.fromisoformat(entry["fetched_at"]),
     }
+
+
+def fill_title_drivers(rows: list[dict[str, Any]]) -> None:
+    """Drivers for decisions with no driver line or table but one car in the title ("Car 30 - Permission to
+    start"), from the season's other decisions for that car."""
+    by_car = {r["car_number"]: r["driver"] for r in rows if r["driver"]}
+    for r in rows:
+        if not r["drivers"] and (car := TITLE_CAR.search(r["title"])) and int(car[1]) in by_car:
+            r["drivers"] = [by_car[int(car[1])]]
 
 
 def ingest(season: int = 2026, settings: Settings | None = None) -> dict[str, int]:
@@ -61,6 +79,7 @@ def ingest(season: int = 2026, settings: Settings | None = None) -> dict[str, in
     entries = [e for e in entries if e["season"] == season]
 
     rows = [r for e in entries if (r := _row(e, settings)) is not None]
+    fill_title_drivers(rows)
     with Session(get_engine()) as session, session.begin():
         for r in rows:
             # A reissued document keeps its number under a new URL: replace either match.

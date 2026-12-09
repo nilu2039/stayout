@@ -31,11 +31,21 @@ class CitedDecision(BaseModel):
     url: str | None  # the FIA PDF
 
 
+class MatchingCounts(BaseModel):
+    """Every 2026 decision matching the question's scope (offence types, drivers, events), counted in SQL."""
+
+    total: int
+    in_tables: int  # multi-driver decisions (deleted lap times, SC2-SC1 times)
+    by_outcome: dict[str, int]  # "penalty": 12, most first
+    by_penalty_type: dict[str, int]  # "time_penalty": 5, most first
+
+
 class AskResponse(BaseModel):
     question: str
     answer: str  # inline citations as [ref]
     cited_decisions: list[CitedDecision]
     cited_articles: list[str]
+    matching: MatchingCounts | None = None  # null when the question is about one incident or a rule
     cached: bool = False
 
 

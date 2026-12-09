@@ -45,6 +45,11 @@ curl -X POST http://127.0.0.1:8000/ask \
 | `cited_decisions[].title` | string | Yes | Decision title; null only if the decision vanished between answering and lookup. |
 | `cited_decisions[].url` | string | Yes | The FIA PDF on fia.com; null as above. |
 | `cited_articles` | string array | No | Regulation, guideline and ISC refs cited, normalised (`B5.13.2(b)` → `B5.13.2b`). |
+| `matching` | object | Yes | For a question across decisions (an offence type, a driver's season, "how many"): every 2026 decision in that scope, counted in the database rather than by the model. `null` for one incident or a rule question. |
+| `matching.total` | integer | No | Matching decisions. A multi-driver table (deleted lap times, SC2-SC1 times) counts once. |
+| `matching.in_tables` | integer | No | How many of them are multi-driver tables. |
+| `matching.by_outcome` | object | No | Outcome → count (`penalty`, `no_further_action`, `no_penalty`, `administrative`, or `unknown` if not extracted), most first. |
+| `matching.by_penalty_type` | object | No | Penalty type → count (`time_penalty`, `lap_time_deleted`, `none`, …), most first. |
 | `cached` | boolean | No | `true` when served from the answer cache. |
 
 Real response for the example above:
@@ -61,6 +66,7 @@ Real response for the example above:
     }
   ],
   "cited_articles": ["ISC App L Ch IV 2d"],
+  "matching": null,
   "cached": false
 }
 ```
@@ -104,12 +110,14 @@ says so and cites nothing; this is a 200, not an error.
 
 1. **Cache, rate limit and spend cap**, as above.
 2. **Scope:** a first chat call maps the question to offence categories (24 fixed types such as
-   `unsafe_release`, `media_commitments`) and events, when it asks about a kind of offence across
+   `unsafe_release`, `media_commitments`), drivers and events, when it asks about a kind of offence across
    decisions ("how were unsafe releases punished?"). Event nicknames resolve to stored names
    (Brazil → São Paulo Grand Prix).
-3. **Matching decisions:** for a scoped question, every 2026 decision of those offence types
-   (and events) is loaded from the database, up to 60, with its extracted penalty, points and
-   outcome. This is what makes precedent and consistency answers complete.
+3. **Matching decisions:** for a scoped question, every 2026 decision of those offence types,
+   drivers (and events) is counted in SQL (`matching` in the response, and given to the model as
+   the totals to use), and up to 60 are loaded with their extracted penalty, points and outcome,
+   single-driver decisions first. Drivers match every driver a decision names, including the rows
+   of deleted-lap-time and SC2-SC1 tables.
 4. **Search:** [hybrid search](../search/search-documents.md) adds the top 12 documents for the
    question (rule text, specific incidents).
 5. **Answer:** a second chat call writes the answer from those documents only, citing each fact.
@@ -150,6 +158,7 @@ says so and cites nothing; this is a 200, not an error.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-09 | New `matching` field: counts of every decision in the question's scope, from SQL. Driver questions now include multi-driver tables (deleted lap times). Cache key is now `ask:v2:`. |
 | 2026-12-09 | OpenAI errors (expired key, outage, quota) return 503 instead of 500. |
 | 2026-12-05 | Rate limit is now a token bucket: 5 new questions at once (`ASK_BURST`), refilled at 30 an hour; new 429 message. |
 | 2026-12-04 | Evidence links point to `backend/` (folder renamed from `api/`). |

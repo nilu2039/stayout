@@ -1,7 +1,11 @@
 """Answer helpers that need no database or model."""
 
-from undercut.answer import inline_refs, keep_known, normalise_citation
+from typing import Any
+
+from undercut.answer import Tally, counts, inline_refs, keep_known, normalise_citation, row_drivers
+from undercut.decisions.pipeline import fill_title_drivers
 from undercut.evals import citation_recall
+from undercut.models import Decision
 
 
 def test_keep_known_drops_unretrieved_and_duplicates() -> None:
@@ -33,3 +37,34 @@ def test_keep_known_accepts_item_of_known_article() -> None:
 def test_inline_refs_splits_bracket_groups() -> None:
     text = "Fined [2026/Las Vegas Grand Prix/64] under [B5.13.2(b)]; see [PG.42, PG.43; PG.44]."
     assert inline_refs(text) == ["2026/Las Vegas Grand Prix/64", "B5.13.2(b)", "PG.42", "PG.43", "PG.44"]
+
+
+def test_counts_block() -> None:
+    t = Tally(84, 64, {"penalty": 78, "no_further_action": 6}, {"lap_time_deleted": 59, "time_penalty": 5})
+    assert counts(t) == (
+        "COUNTS (all 84 matching decisions; 64 of them are multi-driver tables such as deleted lap times):\n"
+        "outcome: penalty 78, no_further_action 6\npenalty type: lap_time_deleted 59, time_penalty 5"
+    )
+
+
+def test_table_row_drivers_show_asked_driver_first() -> None:
+    table_row = Decision(drivers=["Oscar Piastri", "Lance Stroll", "Lewis Hamilton", "Lando Norris"])
+    assert row_drivers(table_row, ["Lewis Hamilton"]) == "Lewis Hamilton +3 others"
+    assert row_drivers(table_row, []) == "Oscar Piastri, Lance Stroll, Lewis Hamilton +1 others"
+    assert row_drivers(Decision(drivers=["Isack Hadjar"]), []) == "Isack Hadjar"
+    assert row_drivers(Decision(drivers=[]), []) == "-"
+
+
+def test_fill_title_drivers_from_car_number() -> None:
+    rows: list[dict[str, Any]] = [
+        {
+            "car_number": 30,
+            "driver": "Liam Lawson",
+            "drivers": ["Liam Lawson"],
+            "title": "Infringement - Car 30 - X",
+        },
+        {"car_number": None, "driver": None, "drivers": [], "title": "Decision - Car 30 - Permission to start"},
+        {"car_number": None, "driver": None, "drivers": [], "title": "Decision - Car 99 - Permission to start"},
+    ]
+    fill_title_drivers(rows)
+    assert [r["drivers"] for r in rows] == [["Liam Lawson"], ["Liam Lawson"], []]

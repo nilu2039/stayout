@@ -9,6 +9,15 @@ export const askResponseSchema = z.object({
   answer: z.string(),
   cited_decisions: z.array(citedDecisionSchema),
   cited_articles: z.array(z.string()),
+  /** Every decision matching the question's scope, counted by the API (null for one incident or a rule). */
+  matching: z
+    .object({
+      total: z.number(),
+      in_tables: z.number(),
+      by_outcome: z.record(z.string(), z.number()),
+      by_penalty_type: z.record(z.string(), z.number()),
+    })
+    .nullable(),
   cached: z.boolean(),
 });
 

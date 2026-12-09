@@ -9,7 +9,10 @@ test("question is trimmed and 3 to 500 characters", () => {
 });
 
 test("ask response rejects a wrong shape", () => {
-  const ok = { question: "q", answer: "a", cited_decisions: [{ ref: "r", title: null, url: null }], cited_articles: [], cached: false };
+  const ok = { question: "q", answer: "a", cited_decisions: [{ ref: "r", title: null, url: null }], cited_articles: [], matching: null, cached: false };
   assert.deepEqual(askResponseSchema.parse(ok), ok);
   assert.equal(askResponseSchema.safeParse({ ...ok, cited_decisions: [{ ref: "r" }] }).success, false);
+  const counted = { ...ok, matching: { total: 3, in_tables: 1, by_outcome: { penalty: 3 }, by_penalty_type: { fine: 3 } } };
+  assert.deepEqual(askResponseSchema.parse(counted), counted);
+  assert.equal(askResponseSchema.safeParse({ ...ok, matching: { total: 3 } }).success, false);
 });

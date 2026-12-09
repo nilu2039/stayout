@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException, Request
 
 from undercut import answer
 from undercut.server import answer_cache, rate_limit, spend_cap
-from undercut.server.schemas import AskRequest, AskResponse, CitedDecision
+from undercut.server.schemas import AskRequest, AskResponse, CitedDecision, MatchingCounts
 
 log = logging.getLogger(__name__)
 router = APIRouter(tags=["ask"])
@@ -32,6 +32,7 @@ def ask(body: AskRequest, request: Request) -> AskResponse:
         answer=result.answer,
         cited_decisions=[CitedDecision(**vars(d)) for d in result.cited_decisions],
         cited_articles=result.cited_articles,
+        matching=MatchingCounts(**vars(result.tally)) if result.tally else None,
     )
     answer_cache.put(response)
     return response
