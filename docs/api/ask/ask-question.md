@@ -115,6 +115,9 @@ says so and cites nothing; this is a 200, not an error.
    `unsafe_release`, `media_commitments`), drivers and events, when it asks about a kind of offence across
    decisions ("how were unsafe releases punished?"). Event nicknames resolve to stored names
    (Brazil → São Paulo Grand Prix).
+   A question about whether one decision was fair ("Was Hamilton's 10 s penalty in Vegas fair?") is
+   flagged as an incident: its driver and event are looked up to find that decision's offence type, and the
+   scope becomes that offence for every driver all season, so `matching` counts its precedents.
 3. **Matching decisions:** for a scoped question, every 2026 decision of those offence types,
    drivers (and events) is counted in SQL (`matching` in the response, and given to the model as
    the totals to use), and up to 60 are loaded with their extracted penalty, points and outcome,
@@ -160,6 +163,7 @@ says so and cites nothing; this is a 200, not an error.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-09 | Fairness questions about one decision now match that decision's offence type across drivers (`matching` counts its precedents, not the driver's other decisions at the event). |
 | 2026-12-09 | New `id` field (short share links); every answered question is stored for its link. |
 | 2026-12-09 | New `matching` field: counts of every decision in the question's scope, from SQL. Driver questions now include multi-driver tables (deleted lap times). Cache key is now `ask:v2:`. |
 | 2026-12-09 | OpenAI errors (expired key, outage, quota) return 503 instead of 500. |

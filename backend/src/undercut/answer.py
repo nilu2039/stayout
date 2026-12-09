@@ -51,7 +51,13 @@ class Scope(BaseModel):
     events: list[str] = Field(description="Events from the list the question is limited to; empty = season.")
     drivers: list[str] = Field(
         description="Drivers from the list whose decisions the question asks about across several decisions "
-        "('all of X's penalties', 'how often was X investigated'). Empty for one specific incident.",
+        "('all of X's penalties', 'how often was X investigated'), or the driver of the one incident when "
+        "`incident` is true. Otherwise empty for one specific incident.",
+    )
+    incident: bool = Field(
+        default=False,
+        description="True when the question asks whether one specific decision (a driver's, at an event) was "
+        "fair, harsh, lenient or consistent with others.",
     )
 
 
@@ -63,7 +69,10 @@ offence_types: only when the question asks about a kind of offence across decisi
 events: names exactly as in this list (Brazil = São Paulo Grand Prix, Zandvoort = Dutch Grand Prix,
 Vegas = Las Vegas Grand Prix): {events}
 drivers: names exactly as in this list, only when the question asks about a driver's decisions across
-the season or several events (e.g. "all Hamilton penalties" -> Lewis Hamilton): {drivers}"""
+the season or several events (e.g. "all Hamilton penalties" -> Lewis Hamilton): {drivers}
+incident: true when the question asks whether one decision was fair or consistent ("Was Hamilton's 10 s
+penalty in Vegas fair?" -> incident true, drivers Lewis Hamilton, events Las Vegas Grand Prix, offence_types
+empty unless the question names the offence). The answer then compares it with that offence across drivers."""
 
 # terms the chunks use but don't define (they are the titles of Articles B4 and B5)
 GLOSSARY = """LTCS = Lap Time Classified Sessions (practice, sprint qualifying, qualifying); TTCS = Total Time
@@ -80,12 +89,13 @@ outcome). Whenever you cite a decision, also cite the article(s) it was decided 
 "Articles cited" (or "articles" in the table), e.g. [B1.8.6]. For a rule question cite the regulation
 article itself, not only a guideline. If the documents don't answer the question, say so instead of
 guessing. Guidelines (refs starting PG. or DSG.) are guidance, not regulations. A MATCHING DECISIONS
-table, when present, lists 2026 decisions of the asked-about kind or driver: use it for consistency. Take
-every total from COUNTS, which covers all matching decisions, and never count table rows yourself: the
-table can be cut short. Give the number of decisions as COUNTS has it ("12 decisions, 5 of them time
-penalties"), not your own subset. A multi-driver table (deleted lap times, SC2-SC1 times) is one decision
-naming several drivers. The reader never sees these documents: don't mention the table, COUNTS, the
-context or "the documents provided"; say "in 2026" or "the stewards' decisions" instead. Be concise.
+table, when present, lists 2026 decisions of the asked-about kind or driver: use it for consistency. When
+you give a number of decisions, take it from COUNTS, which covers all matching decisions, and never count
+table rows yourself: the table can be cut short. Give totals only when the question asks how many or they
+show how penalties were spread; don't recite COUNTS otherwise. A multi-driver table (deleted lap times,
+SC2-SC1 times) is one decision naming several drivers. The reader never sees these documents: don't
+mention the table, COUNTS, the context or "the documents provided"; say "in 2026" or "the stewards'
+decisions" instead. Be concise.
 """
     + GLOSSARY
 )
@@ -155,7 +165,29 @@ def scope(question: str) -> Scope:
         raise TypeError(f"unexpected structured output: {type(out).__name__}")
     out.events = [e for e in out.events if e in events]  # drop names the model made up
     out.drivers = [d for d in out.drivers if d in drivers]
-    return out
+    return compare_incident(out)
+
+
+def compare_incident(s: Scope) -> Scope:
+    """A "was this penalty fair?" scope becomes the incident's offence types for every driver all season, so the
+    table and counts are its precedents, not the driver's other decisions at that event (lap-time deletions)."""
+    if not s.incident:
+        return s
+    offences: list[str] = list(s.offence_types)
+    if s.drivers and s.events:
+        query = (
+            select(Decision.offence_type)
+            .where(
+                Decision.driver.in_(s.drivers),  # the incident's own decision, not tables naming the driver
+                Decision.event.in_(s.events),
+                Decision.offence_type.is_not(None),
+                Decision.offence_type != "other",
+            )
+            .distinct()
+        )
+        with Session(get_engine()) as session:
+            offences += [o for o in session.scalars(query) if o]
+    return s.model_copy(update={"offence_types": list(dict.fromkeys(offences)), "drivers": [], "events": []})
 
 
 def _filters(s: Scope) -> list[ColumnElement[bool]]:

@@ -253,7 +253,13 @@ Open, non-commercial project meant for public use. No F1 logos.
   COUNTS, never count rows; `/ask` returns the same counts as `matching` and the web shows them under the
   question, so the reader sees the true numbers whatever the prose says. (Before Dec 9 the table alone, cut
   at 60, was all the model had: track limits match 121.) Drivers match the `drivers` array, so table rows
-  count: Hamilton matches 84 (20 own + 64 lap-deletion / SC2-SC1 tables), not 20. Subset after (Dec 9, `--only precedent
+  count: Hamilton matches 84 (20 own + 64 lap-deletion / SC2-SC1 tables), not 20. "Was X's penalty in Y
+  fair?" sets `Scope.incident`; `compare_incident` looks up X's own decision(s) at Y (the `driver` column, not
+  tables) and swaps the scope to their offence types for every driver all season, events and drivers dropped.
+  Before (Dec 9) the scope was "Hamilton at Vegas", so the counts were his 3 lap-time deletions and 1 penalty and
+  the answer recited them. The prompt now says to give totals only when the question asks how many or they show
+  the spread. Same subset after ($0.33): 0.96 / 0.94 / 0.93, claims 3 in 3/10 (within run noise; scopes of the
+  dipped questions unchanged). Subset after (Dec 9, `--only precedent
   --only consistency --only drv-001 --claims`, gpt-5.4, 1 run, $0.36): 0.98 / 0.94 / 0.93, claims 2 in 2/10 (one
   invented Qatar row, one a checker quibble over restating COUNTS); drv-001 points 1.00. Then hybrid search (top 12) → context blocks (decisions with
   driver, session, extracted offence/penalty/points/outcome, cited articles, decision and first

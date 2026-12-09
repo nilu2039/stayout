@@ -2,7 +2,16 @@
 
 from typing import Any
 
-from undercut.answer import Tally, counts, inline_refs, keep_known, normalise_citation, row_drivers
+from undercut.answer import (
+    Scope,
+    Tally,
+    compare_incident,
+    counts,
+    inline_refs,
+    keep_known,
+    normalise_citation,
+    row_drivers,
+)
 from undercut.decisions.pipeline import fill_title_drivers
 from undercut.evals import citation_recall
 from undercut.models import Decision
@@ -68,3 +77,13 @@ def test_fill_title_drivers_from_car_number() -> None:
     ]
     fill_title_drivers(rows)
     assert [r["drivers"] for r in rows] == [["Liam Lawson"], ["Liam Lawson"], []]
+
+
+def test_compare_incident_drops_driver_and_event() -> None:
+    # without an event there is no incident row to look up (no database call): keep the named offence only
+    s = Scope(offence_types=["causing_collision"], events=[], drivers=["Lewis Hamilton"], incident=True)
+    assert compare_incident(s) == Scope(
+        offence_types=["causing_collision"], events=[], drivers=[], incident=True
+    )
+    listing = Scope(offence_types=[], events=["Las Vegas Grand Prix"], drivers=["Lewis Hamilton"])
+    assert compare_incident(listing) is listing
