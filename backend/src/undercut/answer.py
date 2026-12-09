@@ -26,10 +26,11 @@ from undercut.db import get_engine
 from undercut.decisions.extract import OffenceType
 from undercut.decisions.header import citations
 from undercut.models import Decision, RegulationChunk
-from undercut.search import Hit, search
+from undercut.search import POOL, Hit, search
 
 MODEL = "gpt-5.4-mini"
 K = 12  # documents given to the model
+RULE_HITS = 3  # rule chunks added from below the top K: decisions about a driver and event can fill it
 REASON_CHARS = 1500  # per decision; the extracted fields carry the essentials
 CHUNK_CHARS = 2500  # per regulation/guideline chunk
 MAX_TABLE_ROWS = 60  # matching decisions listed; track_limits alone has ~110
@@ -301,9 +302,13 @@ def context(hits: list[Hit]) -> str:
 
 
 def normalise_citation(cited: str) -> str:
-    """Article citations in our stored form: "B5.13.2(b)" / "B5.13.2a." -> "B5.13.2b" / "B5.13.2a"."""
+    """Article citations in our stored form: "B5.13.2(b)" / "B5.13.2a." / "ISC 12.4.1.e" -> "B5.13.2b" /
+    "B5.13.2a" / "ISC 12.4.1e"."""
     parsed = citations(cited)
-    return parsed[0] if len(parsed) == 1 else cited.strip().rstrip(".")
+    if len(parsed) == 1:
+        return parsed[0]
+    # the Sporting Code prints items as "12.4.1.e"; decisions and our refs write "ISC 12.4.1e"
+    return re.sub(r"^(ISC \d+(?:\.\d+)+)\.([a-z])$", r"\1\2", cited.strip().rstrip("."))
 
 
 def keep_known(cited: list[str], known: set[str]) -> list[str]:
@@ -352,11 +357,16 @@ def answer_llm() -> ChatOpenAI:
     return llm(settings.answer_model, settings.answer_reasoning_effort)
 
 
+def with_rules(ranked: list[Hit], k: int) -> list[Hit]:
+    """The top k hits, then the best RULE_HITS regulation/guideline chunks below them."""
+    return ranked[:k] + [h for h in ranked[k:] if h.kind != "decision"][:RULE_HITS]
+
+
 def ask(question: str, k: int = K) -> Result:
     s = scope(question)
     rows = matching(s)
     t = tally(s)
-    hits = search(question, k)
+    hits = with_rules(search(question, POOL), k)
     docs = context(hits)
     if rows and t:
         docs = f"{counts(t)}\n\n{table(rows, s.drivers)}\n\n---\n\n{docs}"

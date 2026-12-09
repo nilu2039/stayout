@@ -134,7 +134,7 @@ Load the data (regulation and guideline PDFs go in `backend/data/raw/regulations
 
 ```bash
 uv run undercut scrape --season 2026     # stewards' decisions from fia.com (polite: ~1 s between requests)
-uv run undercut ingest-regs              # regulations + guidelines
+uv run undercut ingest-regs              # regulations + guidelines + Sporting Code
 uv run undercut ingest-decisions         # decisions
 uv run undercut embed                    # vectors for both
 uv run undercut extract                  # offence / penalty / outcome labels

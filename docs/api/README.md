@@ -58,7 +58,8 @@ columns, so the same ref always means the same document.
 | Regulation article or lettered item | Section letter + article number, item letter appended | `B5.13.2`, `B1.6.3a` |
 | Penalty Guidelines row | `PG.<row>` | `PG.61` |
 | Driving Standards Guidelines section | `DSG.<letter>` | `DSG.G` |
-| International Sporting Code (cited by decisions, not stored as documents) | `ISC …` | `ISC App L Ch IV 2d`, `ISC 12.2.1i` |
+| International Sporting Code paragraph (stored since 2026-12-09) | `ISC <paragraph>` | `ISC 14.1.1`, `ISC 14.2` |
+| International Sporting Code appendices and items (cited by decisions, not stored as documents) | `ISC …` | `ISC App L Ch IV 2d`, `ISC 12.2.1i` |
 
 Guidelines (`PG.`, `DSG.`) are guidance for the stewards, not regulations. Decision refs
 contain spaces and non-ASCII characters (`São Paulo Grand Prix`); URL-encode them if you put
@@ -174,6 +175,7 @@ were checked against the running app on 2026-11-30; the 503s on 2026-12-04.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-09 | The International Sporting Code (main articles, 2026 version of 25 June) is searchable as `ISC <paragraph>` refs; ask adds up to 3 rule chunks beyond its top 12 documents. |
 | 2026-12-09 | New endpoint [/questions/{id}](questions/get-shared-question.md) for short share links; ask returns `id` and stores each answered question. |
 | 2026-12-09 | ask: new `matching` field (SQL counts over the question's scope); driver scopes include multi-driver tables. |
 | 2026-12-09 | ask: OpenAI errors return 503 instead of 500. |

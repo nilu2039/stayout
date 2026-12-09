@@ -124,7 +124,8 @@ says so and cites nothing; this is a 200, not an error.
    single-driver decisions first. Drivers match every driver a decision names, including the rows
    of deleted-lap-time and SC2-SC1 tables.
 4. **Search:** [hybrid search](../search/search-documents.md) adds the top 12 documents for the
-   question (rule text, specific incidents).
+   question (rule text, specific incidents), then the best 3 regulation, guideline or Sporting
+   Code chunks ranked below them, so a question naming a driver and event still gets the rules.
 5. **Answer:** a second chat call writes the answer from those documents only, citing each fact.
 6. **Citation check:** article citations are normalised; citations to anything not given to the
    model are dropped and logged, so every returned ref is a real document that was used.
@@ -163,6 +164,7 @@ says so and cites nothing; this is a 200, not an error.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-09 | Up to 3 rule chunks are added beyond the top 12 documents; the International Sporting Code (`ISC 14.1.1`, …) can be cited. |
 | 2026-12-09 | Fairness questions about one decision now match that decision's offence type across drivers (`matching` counts its precedents, not the driver's other decisions at the event). |
 | 2026-12-09 | New `id` field (short share links); every answered question is stored for its link. |
 | 2026-12-09 | New `matching` field: counts of every decision in the question's scope, from SQL. Driver questions now include multi-driver tables (deleted lap times). Cache key is now `ask:v2:`. |

@@ -1,4 +1,4 @@
-"""Load regulations and guidelines into Postgres: PDF -> lines -> chunks -> rows.
+"""Load regulations, guidelines and the Sporting Code into Postgres: PDF -> lines -> chunks -> rows.
 
 Safe to re-run: rows are replaced per (doc_type, section, issue) for chunks and per
 (section, to_issue, source) for changes, inside one transaction per document.
@@ -23,6 +23,7 @@ from undercut.regulations.changes import ChangeRow, changes_from_marks, diff_iss
 from undercut.regulations.extract import extract
 from undercut.regulations.guidelines import driving_standards, penalty_guidelines
 from undercut.regulations.splitter import Chunk, split
+from undercut.regulations.sporting_code import sporting_code
 
 log = logging.getLogger(__name__)
 
@@ -129,10 +130,18 @@ def load_guideline(path: Path, settings: Settings) -> Loaded | None:
     )
 
 
+def load_sporting_code(path: Path, settings: Settings) -> Loaded:
+    code = sporting_code(path)
+    return Loaded(
+        "regulation", "ISC", code.issue, code.issue_date, str(path.relative_to(settings.data_dir)), code.chunks
+    )
+
+
 def ingest(season: int = 2026, settings: Settings | None = None) -> dict[str, int]:
     settings = settings or get_settings()
     reg_pdfs = sorted((settings.raw_dir / "regulations" / str(season)).glob("*.pdf"))
     guide_pdfs = sorted((settings.raw_dir / "guidelines").glob("*.pdf"))
+    isc_pdfs = sorted((settings.raw_dir / "isc").glob("*.pdf"))
     counts: dict[str, int] = defaultdict(int)
     by_section: dict[str, list[Loaded]] = defaultdict(list)
 
@@ -172,4 +181,11 @@ def ingest(season: int = 2026, settings: Settings | None = None) -> dict[str, in
                 _replace_chunks(session, doc)
             counts["guideline_chunks"] += len(doc.chunks)
             log.info("Guideline %s v%d: %d chunks", doc.section, doc.issue, len(doc.chunks))
+
+        for path in isc_pdfs:
+            doc = load_sporting_code(path, settings)
+            with session.begin():
+                _replace_chunks(session, doc)
+            counts["isc_chunks"] += len(doc.chunks)
+            log.info("Sporting Code %s: %d chunks", doc.issue_date, len(doc.chunks))
     return dict(counts)

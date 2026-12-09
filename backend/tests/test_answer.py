@@ -11,10 +11,12 @@ from undercut.answer import (
     keep_known,
     normalise_citation,
     row_drivers,
+    with_rules,
 )
 from undercut.decisions.pipeline import fill_title_drivers
 from undercut.evals import citation_recall
 from undercut.models import Decision
+from undercut.search import Hit
 
 
 def test_keep_known_drops_unretrieved_and_duplicates() -> None:
@@ -37,6 +39,8 @@ def test_normalise_citation_to_stored_form() -> None:
     assert normalise_citation("B5.13.2a.") == "B5.13.2a"
     assert normalise_citation("PG.61") == "PG.61"  # guideline refs are left alone
     assert normalise_citation("ISC App L Ch IV 2d") == "ISC App L Ch IV 2d"
+    assert normalise_citation("ISC 12.4.1.e") == "ISC 12.4.1e"  # the Code's own item form
+    assert normalise_citation("ISC 14.1.1") == "ISC 14.1.1"
 
 
 def test_keep_known_accepts_item_of_known_article() -> None:
@@ -87,3 +91,12 @@ def test_compare_incident_drops_driver_and_event() -> None:
     )
     listing = Scope(offence_types=[], events=["Las Vegas Grand Prix"], drivers=["Lewis Hamilton"])
     assert compare_incident(listing) is listing
+
+
+def test_with_rules_adds_rule_chunks_below_the_top_k() -> None:
+    ranked = [Hit("decision", f"2026/X/{i}", None, 0.0) for i in range(5)]
+    ranked[3:3] = [Hit("regulation", "ISC 14.1.1", None, 0.0)]
+    ranked += [Hit("guideline", "PG.1", None, 0.0), Hit("regulation", "B1.8.6", None, 0.0)]
+    ranked += [Hit("regulation", "B1.8.7", None, 0.0)]
+    refs = [h.ref for h in with_rules(ranked, 2)]
+    assert refs == ["2026/X/0", "2026/X/1", "ISC 14.1.1", "PG.1", "B1.8.6"]

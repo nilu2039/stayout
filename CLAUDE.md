@@ -52,7 +52,7 @@ Open, non-commercial project meant for public use. No F1 logos.
   `parser-choice.md`.
 - `docker-compose.yml` (repo root) — `pgvector/pgvector:pg17` + `redis:7`. `.env` at repo root
   is read by both compose and the app. Local Redis is on 6380 (6379 is taken by another project).
-- `backend/data/raw/` (gitignored): `regulations/2026/`, `guidelines/`, `decisions/<season>/<event>/`
+- `backend/data/raw/` (gitignored): `regulations/2026/`, `guidelines/`, `isc/` (International Sporting Code), `decisions/<season>/<event>/`
   plus `decisions/manifest.jsonl`. Originals of regs/guidelines live in
   `~/Documents/f1-project-data`. `decisions/` holds decisions only (plus 2 Miami Technical
   Delegate reports kept so the scraper doesn't refetch them); the non-decision PDFs from an
@@ -151,6 +151,12 @@ Open, non-commercial project meant for public use. No F1 logos.
   incident's (local, to the minute) in the "No / Driver … Session" block after it. Use the last one.
 - FastF1 3.10 needs an F1 TV login for any timing data (F1's feed returns 401 without one); not used.
   Later: International Court of Appeal decisions.
+- International Sporting Code (`regulations/sporting_code.py`, section `ISC`, doc_type `regulation`): the
+  2026 clean version (fia.com, Regulations › International Sporting Code), bilingual; only the English column
+  (x > 280pt) is read. One chunk per numbered paragraph with its lettered items (`ISC 14.1.1`, `ISC 14.2`),
+  plus article intro text (`ISC 1.5`); a paragraph number must be in the current part and after the last one
+  (the appeals table quotes "2.4.4"). Issue = the version date as yyyymmdd. Appendices (L, H) are separate
+  PDFs, not loaded. Loaded by `ingest-regs`.
 
 ## Parsing (see docs/parser-choice.md)
 - All PDFs are text-based; OCR off everywhere. Always parse via `undercut.parsing.pdf`
@@ -261,7 +267,8 @@ Open, non-commercial project meant for public use. No F1 logos.
   the spread. Same subset after ($0.33): 0.96 / 0.94 / 0.93, claims 3 in 3/10 (within run noise; scopes of the
   dipped questions unchanged). Subset after (Dec 9, `--only precedent
   --only consistency --only drv-001 --claims`, gpt-5.4, 1 run, $0.36): 0.98 / 0.94 / 0.93, claims 2 in 2/10 (one
-  invented Qatar row, one a checker quibble over restating COUNTS); drv-001 points 1.00. Then hybrid search (top 12) → context blocks (decisions with
+  invented Qatar row, one a checker quibble over restating COUNTS); drv-001 points 1.00. Then hybrid search (top 12, plus up to `RULE_HITS` = 3 rule chunks ranked below them: "Right of Review
+  against Norris's Abu Dhabi penalty" filled the top 12 with Abu Dhabi and Norris decisions, ISC 14.1.1 ranked 33rd; subset after, Dec 9, $0.39: 1.00 / 0.94 / 0.97, claims 6 in 4/10) → context blocks (decisions with
   driver, session, extracted offence/penalty/points/outcome, cited articles, decision and first
   1,500 chars of reasons; regulation/guideline chunks with text) → OpenAI `ANSWER_MODEL` (default `gpt-5.4`)
   structured output: answer with inline `[ref]` citations + `cited_docs` + `cited_articles` (refs cited

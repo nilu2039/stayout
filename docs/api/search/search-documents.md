@@ -6,7 +6,7 @@ sources or to explore.
 
 | Metadata | Value |
 | --- | --- |
-| Last updated | 2026-12-04 |
+| Last updated | 2026-12-09 |
 | Availability | All environments |
 
 ## Endpoint and access
@@ -115,5 +115,6 @@ An empty array means nothing matched (possible in `keyword` mode for unusual wor
 
 | Date | Change |
 | --- | --- |
+| 2026-12-09 | Results include International Sporting Code paragraphs (`kind` `regulation`, refs like `ISC 14.1.1`). |
 | 2026-12-04 | Evidence links point to `backend/` (folder renamed from `api/`). |
 | 2026-11-30 | Documented keyword, vector and hybrid search, scores and validation. |
