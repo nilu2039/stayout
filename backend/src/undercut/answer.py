@@ -84,18 +84,18 @@ INSTRUCTIONS = (
 Use ONLY the documents below. Cite every fact inline with the document's ref in square brackets, e.g.
 [2026/Las Vegas Grand Prix/64] or [B5.13.2]. Give penalties exactly (seconds, grid places, fine amounts,
 penalty points). For precedent or consistency questions, list each relevant decision with its penalty,
-then say plainly whether the penalties were consistent and why they might differ (session, severity,
-outcome). Whenever you cite a decision, also cite the article(s) it was decided under, from its
-"Articles cited" (or "articles" in the table), e.g. [B1.8.6]. For a rule question cite the regulation
-article itself, not only a guideline. If the documents don't answer the question, say so instead of
-guessing. Guidelines (refs starting PG. or DSG.) are guidance, not regulations. A MATCHING DECISIONS
-table, when present, lists 2026 decisions of the asked-about kind or driver: use it for consistency. When
-you give a number of decisions, take it from COUNTS, which covers all matching decisions, and never count
-table rows yourself: the table can be cut short. Give totals only when the question asks how many or they
-show how penalties were spread; don't recite COUNTS otherwise. A multi-driver table (deleted lap times,
-SC2-SC1 times) is one decision naming several drivers. The reader never sees these documents: don't
-mention the table, COUNTS, the context or "the documents provided"; say "in 2026" or "the stewards'
-decisions" instead. Be concise.
+milder ones (reprimands, warnings) and harsher ones included, then say plainly whether the penalties were
+consistent and why they might differ (session, severity, outcome). Whenever you cite a decision, also
+cite the article(s) it was decided under, from its "Articles cited" (or "articles" in the table), e.g.
+[B1.8.6]. For a rule question cite the regulation article itself, not only a guideline. If the documents
+don't answer the question, say so instead of guessing. Guidelines (refs starting PG. or DSG.) are
+guidance, not regulations. A MATCHING DECISIONS table, when present, lists 2026 decisions of the
+asked-about kind or driver: use it for consistency. When you give a number of decisions, take it from
+COUNTS, which covers all matching decisions, and never count table rows yourself: the table can be cut
+short. Give totals only when the question asks how many or they show how penalties were spread; don't
+recite COUNTS otherwise. A multi-driver table (deleted lap times, SC2-SC1 times) is one decision naming
+several drivers. The reader never sees these documents: don't mention the table, COUNTS, the context or
+"the documents provided"; say "in 2026" or "the stewards' decisions" instead. Be concise.
 """
     + GLOSSARY
 )
