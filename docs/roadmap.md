@@ -2,22 +2,21 @@
 
 Created 12 December 2026 · Proposed priorities
 
-**Start with the Decisions Explorer.** Let fans browse FIA rulings without writing a question or waiting for a model. Reuse the decision pages for comparisons, driver profiles and the daily challenge.
+**First milestone complete.** Fans can browse every decision behind a report’s totals, filter to race sessions and share a link to one ruling.
 
-**First milestone** — A fan can open a report, browse every decision behind its totals, filter to race sessions, and share a link to one ruling.
-
-Check off each item when it ships. Add an issue or PR link beside it when work starts. Impact and effort are estimates based on the current code and data. Revisit them as usage and feedback grow.
+After each task, update the relevant items here and the applicable agent guide. Check off work once implemented and verified. CI/CD handles release on push. Link an issue or PR when available. Revisit impact and effort estimates as usage and feedback grow.
 
 ## Phase 1 — Make the data discoverable
 
 ### Decisions Explorer · Very high impact · Medium effort
 
-Implemented and verified locally on 12 December 2026. [Archive API](api/decisions/list-decisions.md) · [Decision details](api/decisions/get-decision.md). Public release pending.
+Completed on 12 December 2026. [Archive API](api/decisions/list-decisions.md) · [Decision details](api/decisions/get-decision.md).
 
-- [ ] Browse all decisions and filter by driver, team, event, session, offence and penalty.
-- [ ] Open the full list behind an answer's counts, including matches the answer didn't cite.
-- [ ] Give each decision a permanent, indexable page with the ruling, reasons, FIA PDF, relevant articles and replay when available.
-- [ ] Link each decision to similar incidents.
+- [x] Search rulings and reasons, then filter by driver, team, event, session, offence and penalty.
+- [x] Search within all six dropdowns by typing part of a label, with or without accents. Use arrow keys and Enter to select a match.
+- [x] Open the full list behind an answer's counts, including matches the answer didn't cite.
+- [x] Give each decision a permanent, indexable page with the ruling, reasons, FIA PDF, relevant articles and replay when available.
+- [x] Link each decision to similar incidents.
 
 ### Interactive rulebook · High impact · Low to medium effort
 

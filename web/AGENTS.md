@@ -15,3 +15,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Decisions Explorer
+
+Keep the six searchable filters in `components/decision-filters.tsx` consistent with the
+[archive behavior](../CLAUDE.md) and [roadmap](../docs/roadmap.md). When changing the filters,
+check keyboard selection, accent-insensitive search, empty results and preservation of report
+filters and keywords. Keep the chevrons square and fixed in size when long labels truncate.

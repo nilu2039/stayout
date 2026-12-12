@@ -4,6 +4,13 @@ RAG precedent finder over FIA Formula 1 documents. Answers "find incidents like 
 penalties were given; was it consistent?" with exact FIA document numbers and rule articles.
 Open, non-commercial project meant for public use. No F1 logos.
 
+## After every task
+
+Update [the roadmap](docs/roadmap.md) and the applicable agent guide (`CLAUDE.md` for Claude,
+`AGENTS.md` for Codex). Record current behavior, verification and any remaining work. Keep shared
+project details here and link to them from the relevant agent guide. Mark verified work complete.
+CI/CD handles release on push.
+
 ## Naming
 - Repo and Python package: `undercut`. Keep "F1"/"Formula 1" out of the project *name*
   (trademarks); fine in descriptions.
@@ -226,6 +233,9 @@ Open, non-commercial project meant for public use. No F1 logos.
 - `GET /decisions` and `GET /decisions/detail?ref=` power the Decisions Explorer at `/decisions`.
   Server pages prefetch with a request-local QueryClient. HydrationBoundary shares the results with
   `useDecisions` and `useDecision`. Keep their query keys and fetchers together in `web/lib/decision-queries.ts`.
+  All six filters in `web/components/decision-filters.tsx` use Radix Popover and cmdk. Typing
+  filters the displayed labels locally, ignoring case and accents. Selecting an option preserves
+  other filters, including multi-value report scopes, and applies the keyword field.
   Filters and pagination update the URL and query the API directly from the browser.
   `matching.filters` carries the same scope used by the SQL tally and the archive in `decisions/explorer.py`.
 - `GET /health`, `GET /search?q=&k=&mode=` (hits only), `POST /ask {"question"}` → answer,
