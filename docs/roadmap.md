@@ -6,6 +6,14 @@ Created 12 December 2026 · Proposed priorities
 
 After each task, update the relevant items here and the applicable agent guide. Check off work once implemented and verified. CI/CD handles release on push. Link an issue or PR when available. Revisit impact and effort estimates as usage and feedback grow.
 
+## Incident replays
+
+- [x] Checked 195 local replays on 12 December 2026. Refreshed Dutch 68 (lap 65, 15:00:30.862 UTC),
+  Mexico City 79 and Chinese Sprint 48 using moving positions. Singapore 61 keeps Bortoleto’s
+  speed with no map marker because OpenF1 supplied only zeros. The player labels estimates. All 142 backend and 19 web tests passed.
+- [x] Verified all four public replay responses against the local API after the 12 December
+  data deploy. Production health, Decisions and Rulebook returned 200.
+
 ## Appearance
 
 - [x] Added light and dark themes on 12 December 2026. The header remembers a manual choice and
@@ -106,7 +114,7 @@ archived wording. ISC appendices remain incomplete and incident-date matching be
 - [x] Rechecked local DNS and ordinary HTTPS for `stayout.fyi` on 12 December 2026. Both passed.
 - [ ] Redirect `undercut.nilanjan.xyz` to `stayout.fyi` with a 308.
 - [x] Refreshed the [README](../README.md) and local Las Vegas walkthrough. Checked five screenshots, decoded both demo formats and verified archive counts and links.
-- [ ] Verify Decisions Explorer and Rulebook after the API release. On 12 December the public API returned 404 for `/decisions` and `/rules/detail?ref=B5.13.2`. Both worked locally.
+- [x] Verified Decisions Explorer and Rulebook after the API release. On 12 December 2026, after `./deploy.sh --data`, the public API returned 200 for `/decisions` and `/rules/detail?ref=B5.13.2`.
 - [ ] **Incremental ingestion** — Preserve labels, embeddings and replays for unchanged decisions. Reprocess new and revised documents before scheduling automatic updates.
 - [ ] **Streaming answers** — Show progress for uncached questions and verify citations before marking an answer complete.
 - [ ] **Answer verification** — Check numerical claims, including “only” and “all” claims about subsets, against database results.

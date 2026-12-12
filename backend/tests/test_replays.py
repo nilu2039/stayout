@@ -1,5 +1,10 @@
 import datetime as dt
+from unittest.mock import Mock
 
+from pytest import MonkeyPatch
+
+from undercut import replays
+from undercut.decisions.scraper import PoliteClient
 from undercut.replays import Incident, closest_approach, match, parse_incident, session_clock, stated_time
 
 # São Paulo race: 14:00 local (UTC-3) start
@@ -100,3 +105,93 @@ def test_closest_approach() -> None:
     b = [pos(0.01, 300), pos(0.28, 120), pos(0.55, 500), pos(5, 200)]
     assert closest_approach(a, b) == utc(18, 36) + dt.timedelta(seconds=0.27)
     assert closest_approach(a, []) is None
+
+
+def test_late_collision_clock_uses_shared_turn_and_moving_cars(monkeypatch: MonkeyPatch) -> None:
+    message = "TURN 1 INCIDENT INVOLVING CARS 55 (SAI) AND 23 (ALB) NOTED - CAUSING A COLLISION (15:04:55)"
+    inc = Incident(utc(18, 4, 55), message, {55: "SAI", 23: "ALB"}, 1, False)
+    flags = [Incident(utc(18, 0, 31), "", {n: code}, 1, True) for n, code in inc.cars.items()]
+
+    def window(
+        client: PoliteClient, endpoint: str, key: int, car: int, start: dt.datetime, end: dt.datetime
+    ) -> list[dict[str, object]]:
+        samples: list[dict[str, object]] = []
+        for sec in range(302):
+            date = utc(18, 0) + dt.timedelta(seconds=sec)
+            if start < date < end:
+                stopped = car == 23 and sec > 200
+                x = 926 if stopped else sec * 100 + (0 if car == 55 else abs(sec - 30) * 30)
+                samples.append(
+                    dict(
+                        date=date.isoformat(),
+                        x=x,
+                        y=5,
+                        speed=0 if stopped else 100,
+                        n_gear=2,
+                        throttle=40,
+                        brake=0,
+                    )
+                )
+        return samples
+
+    monkeypatch.setattr(replays, "_window", window)
+    client = Mock(spec=PoliteClient)
+    result = replays.replay_data(client, 1, inc, utc(18, 4), flags)
+    assert result is not None
+    at, data = result
+    assert at == utc(18, 0, 30)
+    assert data["timing"] == "closest_approach"
+    for car in data["cars"]:
+        assert len(set(car["pos"]["x"])) > 1
+        assert min(car["tel"]["speed"]) > 0
+        assert car["pos"]["t"] == car["tel"]["t"]
+        assert min(car["pos"]["t"]) >= -10 and max(car["pos"]["t"]) <= 6
+    # One deletion alone cannot justify jumping back four minutes.
+    assert replays.replay_data(client, 1, inc, utc(18, 4), flags[:1]) is None
+    # A credible clock stays authoritative even with matching deletions.
+    inc.at = utc(18, 0, 31)
+    result = replays.replay_data(client, 1, inc, utc(18, 0), flags)
+    assert result and result[0] == inc.at and result[1]["timing"] == "race_control"
+
+
+def test_collision_uses_stated_minute_and_skips_grid_placeholders(monkeypatch: MonkeyPatch) -> None:
+    def window(
+        client: PoliteClient, endpoint: str, key: int, car: int, start: dt.datetime, end: dt.datetime
+    ) -> list[dict[str, object]]:
+        if endpoint == "car_data":
+            return []
+        points: list[dict[str, object]] = []
+        for second in range(75):
+            date = utc(18, 0) + dt.timedelta(seconds=second)
+            if start < date < end:
+                x = 5 if second < 10 else second * 100 + car * (abs(second - 32) * 20 + 1)
+                points.append({"date": date.isoformat(), "x": x, "y": 20})
+        return points
+
+    monkeypatch.setattr(replays, "_window", window)
+    inc = Incident(utc(18, 1, 4), "NOTED", {1: "A", 2: "B"}, 2, False)
+    for exact in (True, False):
+        inc.exact = exact
+        result = replays.replay_data(Mock(spec=PoliteClient), 1, inc, utc(18, 0), title="Causing a collision")
+        assert result and result[0] == utc(18, 0, 32)
+        assert result[1]["timing"] == "closest_approach"
+
+
+def test_missing_map_position_preserves_speed(monkeypatch: MonkeyPatch) -> None:
+    def window(
+        client: PoliteClient, endpoint: str, key: int, car: int, start: dt.datetime, end: dt.datetime
+    ) -> list[dict[str, object]]:
+        return [
+            dict(
+                date=POSTED.isoformat(), x=100 if car == 1 else 0, y=0, speed=80, n_gear=3, throttle=50, brake=0
+            )
+        ]
+
+    monkeypatch.setattr(replays, "_window", window)
+    inc = Incident(POSTED, "CAUSING A COLLISION", {1: "A", 2: "B"}, 16, False)
+    result = replays.replay_data(Mock(spec=PoliteClient), 1, inc, None)
+    assert result and result[0] == POSTED
+    a, b = result[1]["cars"]
+    assert a["pos"]["x"] == [100]
+    assert b["pos"] == {"x": [], "y": [], "t": []}
+    assert b["tel"]["speed"] == [80]

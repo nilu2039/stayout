@@ -7,7 +7,7 @@ incident next to the decision.
 
 | Metadata | Value |
 | --- | --- |
-| Last updated | 2026-12-04 |
+| Last updated | 2026-12-12 |
 | Availability | All environments; needs `uv run undercut fetch-replays` to have stored the decision's replay |
 
 ## Endpoint and access
@@ -41,7 +41,7 @@ About 9 KB for two cars.
 | `at` | string (ISO 8601, UTC) | No | The time axis's zero; `timing` says what it is. |
 | `message` | string | No | The race control message the decision was matched to. Its clock time is local. |
 | `turn` | integer | Yes | The turn the message names; `null` for pit-lane and start incidents. |
-| `timing` | string | No | `race_control`: the time in the message, to the second. Messages without a time (mostly early 2026) give `closest_approach`: where the first two cars were closest in the minute the decision gives (−10 to +6 s around it), or `minute` (one car): the middle of that minute, with the whole minute shown (about −40 to +36 s). |
+| `timing` | string | No | `race_control`: the time in the message, to the second. `closest_approach` uses a moving pair to estimate a missing or implausible time. `minute` uses the midpoint of the stated minute when no closer estimate is available. |
 | `lap` | integer | Yes | The lap the decision's car was on at `at`; `null` before its first lap (reconnaissance laps, pit lane before the start). |
 | `track` | array of `[x, y]` | No | One lap of positions in OpenF1's track coordinates (decimetres, y up), to draw the circuit; empty if no outline is stored for the event. |
 | `cars` | array | No | Every car the message names, the decision's car first. |
@@ -98,7 +98,11 @@ Real response for the example above, arrays cut to two samples and one car:
 3. For the match it downloads positions and car data for each named car from 10 s before to 6 s
    after the message's time. Without a time it downloads the whole minute the decision gives and
    sets zero at the two cars' closest point (or the minute's middle for one car). It also stores
-   the lap the decision's car was on. The race's median
+   the lap at the selected time. For timed two-car collisions, if moving samples never come
+   within 25 m, it checks a unique simultaneous lap deletion for both cars at that turn in the
+   previous ten minutes (±2.5 s), or the decision minute when no unique deletion exists.
+   It accepts a replacement only within 10 m. The original message stays intact.
+   If both searches fail despite both cars having positions, the fetch skips that collision. The race's median
    lap 10 of the first car becomes the event's track outline (`track_outlines`).
 4. This endpoint only reads those tables; it never calls OpenF1.
 
@@ -107,6 +111,7 @@ Real response for the example above, arrays cut to two samples and one car:
 - Call it for each decision cited by [/ask](../ask/ask-question.md) and show a replay only on `200`.
 - Positions arrive about 4 times a second (about 20 m apart at 280 km/h): interpolate between
   samples when animating. Flip `y` for screen coordinates (track y points up).
+- Empty position arrays mean the car cannot be mapped. Its telemetry may still be available.
 - Zoom to the cars' positions rather than the whole track; at full-track scale two cars a few
   metres apart are one dot.
 
@@ -132,5 +137,6 @@ Real response for the example above, arrays cut to two samples and one car:
 
 | Date | Change |
 | --- | --- |
+| 2026-12-12 | Check collision timing and omit all-zero map positions. |
 | 2026-12-04 | `timing`: replays for race control messages without a time. |
 | 2026-12-04 | Created: incident replays from OpenF1 race control, positions and car data. |

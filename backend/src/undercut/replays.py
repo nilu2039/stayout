@@ -17,8 +17,9 @@ import datetime as dt
 import logging
 import re
 import statistics
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from itertools import pairwise
 from typing import Any, Literal
 from urllib.parse import quote
 
@@ -76,8 +77,7 @@ class Incident:
     exact: bool = True  # the message gives the incident's time
 
 
-# what a replay's zero time is: race control's time for the incident; for a message without one, where the first
-# two cars were closest in the minute the decision gives, or the middle of that minute (one car)
+# Estimated times use the closest moving pair or the middle of the stated minute.
 Timing = Literal["race_control", "closest_approach", "minute"]
 ToUtc = Callable[[dt.time], dt.datetime]  # a local clock time during the session -> UTC
 
@@ -120,7 +120,9 @@ def stated_time(text: str, to_utc: ToUtc) -> dt.datetime | None:
     return to_utc(dt.time(int(clocks[-1][0]), int(clocks[-1][1])))
 
 
-def closest_approach(a: list[dict[str, Any]], b: list[dict[str, Any]]) -> dt.datetime | None:
+def closest_approach(
+    a: list[dict[str, Any]], b: list[dict[str, Any]], *, limit: int | None = None
+) -> dt.datetime | None:
     """When two cars' OpenF1 positions were closest; samples are paired by time (within 0.3 s)."""
     b_at = [(dt.datetime.fromisoformat(p["date"]), p) for p in b]
     best: tuple[float, dt.datetime] | None = None
@@ -130,6 +132,8 @@ def closest_approach(a: list[dict[str, Any]], b: list[dict[str, Any]]) -> dt.dat
         if near is None or abs(near[0] - when) > dt.timedelta(seconds=0.3):
             continue
         dist = (p["x"] - near[1]["x"]) ** 2 + (p["y"] - near[1]["y"]) ** 2
+        if limit is not None and dist > limit**2:
+            continue
         if best is None or dist < best[0]:
             best = (dist, when)
     return best[1] if best else None
@@ -212,12 +216,36 @@ def _seconds_from(at: dt.datetime, sample: dict[str, Any]) -> float:
     return round((dt.datetime.fromisoformat(sample["date"]) - at).total_seconds(), 2)
 
 
+def _moving(points: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Exclude repeated grid placeholders and parked cars from proximity estimates."""
+    return [p for prev, p in pairwise(points) if (p["x"], p["y"]) != (prev["x"], prev["y"])]
+
+
+def _shared_deletion(incident: Incident, incidents: Sequence[Incident]) -> dt.datetime | None:
+    """Only a unique simultaneous deletion for both cars at this turn corroborates an earlier lap."""
+    if incident.turn is None:
+        return None
+    by_time: dict[dt.datetime, set[int]] = {}
+    for other in incidents:
+        if (
+            other.track_limits
+            and other.turn == incident.turn
+            and dt.timedelta() < incident.at - other.at <= MAX_GAP
+        ):
+            by_time.setdefault(other.at, set()).update(other.cars)
+    times = [at for at, cars in by_time.items() if incident.cars.keys() <= cars]
+    return times[0] if len(times) == 1 else None
+
+
 def replay_data(
-    client: PoliteClient, session_key: int, incident: Incident, stated: dt.datetime | None
+    client: PoliteClient,
+    session_key: int,
+    incident: Incident,
+    stated: dt.datetime | None,
+    incidents: Sequence[Incident] = (),
+    title: str = "",
 ) -> tuple[dt.datetime, dict[str, Any]] | None:
-    """The replay's zero time and its data. A message with a time gives zero directly; without one, the whole
-    minute the decision gives is fetched and zero is where the first two cars were closest ("closest_approach")
-    or, for one car, the middle of that minute ("minute"). None when neither has a time."""
+    """Check two-car collision clocks against positions before trusting the reported time."""
     before, after = (dt.timedelta(seconds=s) for s in WINDOW)
     timing: Timing
     if incident.exact:
@@ -227,22 +255,47 @@ def replay_data(
         at, start, end, timing = stated + minute / 2, stated + before, stated + minute + after, "minute"
     else:
         return None
-    raw = {
-        n: (
-            _window(client, "location", session_key, n, start, end),
-            _window(client, "car_data", session_key, n, start, end),
-        )
-        for n in incident.cars
-    }
-    if timing == "minute" and len(raw) >= 2:
-        first, second = list(raw.values())[:2]
-        if closest := closest_approach(first[0], second[0]):
+
+    def locations(start: dt.datetime, end: dt.datetime) -> dict[int, list[dict[str, Any]]]:
+        result: dict[int, list[dict[str, Any]]] = {}
+        for n in incident.cars:
+            points = _window(client, "location", session_key, n, start, end)
+            # OpenF1 sometimes sends (0, 0) throughout despite live speed readings.
+            result[n] = points if any(p["x"] or p["y"] for p in points) else []
+        return result
+
+    positions = locations(start, end)
+    collision = len(positions) == 2 and "collision" in (incident.message + " " + title).lower()
+    if collision and incident.exact and all(positions.values()):
+        a, b = positions.values()
+        # OpenF1 coordinates are decimetres. Allow 25 m of sampling error before questioning the clock.
+        if closest_approach(_moving(a), _moving(b), limit=250) is None:
+            if flag := _shared_deletion(incident, incidents):
+                start, end = flag - dt.timedelta(seconds=2.5), flag + dt.timedelta(seconds=2.5)
+            elif stated is not None:
+                start, end = stated, stated + dt.timedelta(minutes=1)
+            else:
+                return None
+            a, b = locations(start, end).values()
+            closest = closest_approach(_moving(a), _moving(b), limit=100)
+            if closest is None:
+                return None
             at, timing = closest, "closest_approach"
-            keep = (at + before, at + after)
-            raw = {n: (_between(pos, keep), _between(tel, keep)) for n, (pos, tel) in raw.items()}
+            start, end = at + before, at + after
+            positions = locations(start, end)
+            if not all(positions.values()):
+                return None
+    elif timing == "minute" and len(positions) >= 2:
+        a, b = list(positions.values())[:2]
+        span = (start - before, end - after)
+        if closest := closest_approach(_between(_moving(a), span), _between(_moving(b), span)):
+            at, timing = closest, "closest_approach"
+            start, end = at + before, at + after
+            positions = {n: _between(pos, (start, end)) for n, pos in positions.items()}
     cars: list[dict[str, Any]] = []
     for number, code in incident.cars.items():
-        pos, tel = raw[number]
+        pos = positions[number]
+        tel = _window(client, "car_data", session_key, number, start, end)
         cars.append(
             {
                 "car_number": number,
@@ -355,7 +408,7 @@ def _fetch_session(
             counts["unmatched"] += 1
             log.info("%s: no race control incident", d.ref)
             continue
-        found = replay_data(client, s["session_key"], inc, stated_time(d.full_text, to_utc))
+        found = replay_data(client, s["session_key"], inc, stated_time(d.full_text, to_utc), incidents, d.title)
         if found is None or not any(car["pos"]["t"] for car in found[1]["cars"]):
             counts["no data"] = counts.get("no data", 0) + 1
             log.info("%s: no positions (or no time) for %s", d.ref, inc.message)

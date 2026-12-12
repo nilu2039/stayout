@@ -9,8 +9,8 @@ type Series = { t: number[] } & Record<string, number[]>;
 const SERIES = ["var(--series-1)", "var(--series-2)", "var(--series-3)"];
 const TIMING: Record<Replay["timing"], string> = {
   race_control: "0 s is race control's time for the incident.",
-  closest_approach: "Race control gave no time: 0 s is where the cars were closest in the minute the decision gives.",
-  minute: "Race control gave no time: only the minute is known, and 0 s is its middle.",
+  closest_approach: "0 s is an estimate based on where the cars came closest.",
+  minute: "Only the minute is known. 0 s marks its midpoint.",
 };
 const PAD = 400; // track units (decimetres) around the cars' paths
 
@@ -86,13 +86,13 @@ export function ReplayPlayer({ data }: { data: Replay }) {
       <figcaption>
         {data.message}
         {data.lap ? ` · Lap ${data.lap}` : ""}
-        {data.timing !== "race_control" && <span className="block text-muted-foreground">Estimated incident time</span>}
+        {data.timing !== "race_control" && <span className="block text-muted-foreground">Estimated incident time · {new Date(data.at).toISOString().slice(11, 19)} UTC</span>}
       </figcaption>
       <ul className="legend" aria-label="Cars">
         {cars.map((c, i) => (
           <li key={c.car_number}>
             <span className="swatch" style={{ background: SERIES[i] }} />
-            {c.driver_code} (car {c.car_number})
+            {c.driver_code} (car {c.car_number}){!c.pos.t.length && " · Map position unavailable"}
           </li>
         ))}
       </ul>

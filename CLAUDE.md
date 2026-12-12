@@ -16,9 +16,9 @@ CI/CD handles release on push.
   (trademarks); fine in descriptions.
 The built StayOut wordmark, OpenAPI title and CLI help were verified on 12 December 2026.
 The StayOut racing S with two red checks is shared by the header, link previews and app icons. See `web/DESIGN.md` for export sizes and verification.
-All 139 backend and 19 web tests passed. The README uses the shared icon and a local Las Vegas demo.
-Checked the GIF, MP4 and five screenshots on 12 December 2026. Public API checks returned 404
-for Decisions and Rulebook. Verify both after the backend release.
+All 142 backend and 19 web tests passed. The README uses the shared icon and a local Las Vegas demo.
+Checked the GIF, MP4 and five screenshots on 12 December 2026. After the 12 December data deploy the
+public API returned 200 for Decisions and Rulebook.
 
 ## Layout
 - `backend/` — all Python work (uv project, Python 3.12 pinned). Package in `backend/src/undercut/`.
@@ -164,7 +164,12 @@ for Decisions and Rulebook. Verify both after the backend release.
   data per named car go in `replays` (JSONB), one lap per event in `track_outlines`. Many noted messages
   (most up to Canada, a few later) have no `(hh:mm:ss)`: matched by when they were posted, then the whole decision minute
   is fetched and zero is the two cars' closest point (`timing` `closest_approach`) or the minute's
-  middle for one car (`minute`). A deleted lap only matches a track-limits decision. Served by
+  middle if no moving pair is available (`minute`). For timed two-car collisions, verify proximity
+  before trusting the clock. A unique shared deletion at the same turn can corroborate an earlier
+  encounter. Otherwise search the decision minute. See [timing rules](docs/api/replay/get-replay.md).
+  Empty position arrays preserve telemetry when OpenF1 reports only (0, 0).
+  Verified all four corrected replays on the public API on 12 December 2026.
+  A deleted lap only matches a track-limits decision directly. Served by
   `GET /replay?ref=`. Unmatched by design: multi-car tables, automatic speeding fines. Practice starts on
   reconnaissance laps are in the Race/Sprint session's messages (`replays.SESSION_NAMES`).
   `ingest-decisions` cascades to `replays`: run `fetch-replays` again after it.

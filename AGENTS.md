@@ -2,11 +2,14 @@
 
 Use StayOut in public copy. Keep the repository, package and CLI named `undercut`.
 The built wordmark, OpenAPI title and CLI help were checked on 12 December 2026.
-Verified the racing S at favicon size and in the share card. All 139 backend and 19 web tests passed.
+Verified the racing S at favicon size and in the share card. All 142 backend and 19 web tests passed.
 Public DNS and Vercel HTTPS passed for `stayout.fyi` on 12 December 2026.
 Local DNS and HTTPS now pass too. The old-domain redirect is pending.
-The README demo and five screenshots were verified against the local build. See the roadmap
-for the missing Decisions and Rulebook routes on the public API.
+On 12 December 2026 the local replay audit covered 195 rows. Dutch 68 now shows both
+cars moving on lap 65. See the [timing rules](docs/api/replay/get-replay.md) and
+[roadmap](docs/roadmap.md) for the four refreshed rows verified on the public API.
+The README demo and five screenshots were verified against the local build. The public API
+returned 200 for Decisions and Rulebook on 12 December 2026.
 
 Read [CLAUDE.md](CLAUDE.md) for shared project guidance and [web/AGENTS.md](web/AGENTS.md)
 for Next.js work.

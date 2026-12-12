@@ -25,6 +25,12 @@ lint and production build on 12 December 2026.
 The built header and all 19 web tests passed on 12 December 2026. The README demo now shows both themes,
 the replay and B5.13.2 from the local build. See the [roadmap](../docs/roadmap.md) for pending production checks.
 
+## Replays
+
+Show estimated UTC times separately from race control’s original message. A car with no
+positions can still have telemetry. Label it as unavailable on the map. Checked TypeScript,
+lint and 19 tests on 12 December 2026. The four refreshed replays matched the public API on that date.
+
 ## Themes
 
 Keep `next-themes` and Tailwind's dark variant on the same HTML `data-theme` attribute.
