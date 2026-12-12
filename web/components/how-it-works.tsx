@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { articleChip, decisionChip, short } from "@/components/chips";
 import { Badge } from "@/components/ui/badge";
 
@@ -68,11 +68,13 @@ const STEPS: { label: string; title: string; text: string; question: string; rep
 
 /** Native disclosures keep the examples usable before hydration. */
 export function HowItWorks() {
+  // The Suspense fallback and streamed page briefly coexist. Each needs its own disclosure group.
+  const group = useId();
   return (
     <section id="how" aria-labelledby="guide-title" className="guide">
       <h2 id="guide-title" className="font-display text-5xl font-extrabold uppercase italic sm:text-6xl">How it works</h2>
       {STEPS.map((step, i) => (
-        <details name="guide" key={step.label} open={i === 0}>
+        <details name={group} key={step.label} open={i === 0}>
           <summary>
             <span className="font-mono text-xs tracking-widest uppercase">0{i + 1} / {step.label}</span>
             <span className="font-display text-2xl font-bold uppercase italic sm:text-4xl">{step.title}</span>
