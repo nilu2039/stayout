@@ -21,7 +21,7 @@ export function DecisionArchive() {
     );
   }
   // Choices are archive-wide. Never present the previous query’s totals as current.
-  const controls = <DecisionFilters key={archivePath(filters)} filters={filters} choices={data.choices} />;
+  const controls = <DecisionFilters filters={filters} choices={data.choices} />;
   if (isPlaceholderData) {
     return <>{controls}<p role="status" className="mt-9 font-mono text-sm">Updating results…</p></>;
   }
