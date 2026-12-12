@@ -400,3 +400,43 @@ main .masthead button { position: var(--toggle-position, static); top: 0; right:
   a.decision-row { grid-template-columns: minmax(0,1fr) auto; gap: 8px; padding: 16px; }
   div.decision-row { display: none; }
 }
+
+/* Keep the final state visible even when motion is disabled. */
+.theme-sun, [data-theme="dark"] .theme-moon { opacity: 0; transform: rotate(-45deg) scale(.65); }
+[data-theme="dark"] .theme-sun { opacity: 1; transform: none; }
+.theme-sun, .theme-moon { transform-origin: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-sun, .theme-moon { transition: opacity 150ms, transform 220ms ease-out; }
+  .state-label { animation: label-in 160ms ease-out; }
+  .result-count, .tally dd { animation: count-in 230ms ease-out; }
+  .filter-menu { transform-origin: var(--radix-popover-content-transform-origin); }
+  .filter-menu[data-state="open"] { animation: menu-in 180ms ease-out; }
+  .filter-menu[data-state="closed"] { animation: menu-out 150ms ease-in; pointer-events: none; }
+  .copy-check { stroke-dasharray: 1; animation: draw-check 240ms ease-out; }
+  .skeleton-row { animation: loading-pulse 1.4s ease-in-out infinite; }
+  .results-reveal { animation: results-in 200ms ease-out; }
+}
+
+@keyframes label-in {
+  from { opacity: .3; transform: translateY(2px); }
+}
+@keyframes count-in {
+  from { opacity: .4; transform: scale(.9); }
+  65% { transform: scale(1.04); }
+}
+@keyframes menu-in {
+  from { opacity: 0; transform: scale(.97, .92); }
+}
+@keyframes menu-out {
+  to { opacity: 0; transform: scale(.98, .95); }
+}
+@keyframes draw-check {
+  from { stroke-dashoffset: 1; }
+}
+@keyframes loading-pulse {
+  50% { opacity: .5; }
+}
+@keyframes results-in {
+  from { opacity: .5; transform: translateY(4px); }
+}

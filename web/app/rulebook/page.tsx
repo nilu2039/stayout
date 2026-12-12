@@ -1,3 +1,4 @@
+import { ResultsSkeleton } from "@/components/results-skeleton";
 import Link from "next/link";
 import { Suspense } from "react";
 import { DecisionList } from "@/components/decision-list";
@@ -19,7 +20,7 @@ export default function Page(props: PageProps<"/rulebook">) {
   return (
     <SiteShell rulebook>
       <div className="mt-10">
-        <Suspense fallback={<p role="status">Loading rulebook…</p>}>
+        <Suspense fallback={<ResultsSkeleton message="Loading rulebook…" />}>
           <Rulebook {...props} />
         </Suspense>
       </div>
@@ -82,7 +83,7 @@ async function Rulebook({ searchParams }: PageProps<"/rulebook">) {
             ))}
           </div>
           <div className={label + " mb-3 flex justify-between text-faint"}>
-            <span>{total} {total === 1 ? "entry" : "entries"}</span>
+            <span><span key={total} className="result-count inline-block">{total}</span> {total === 1 ? "entry" : "entries"}</span>
             {q && <Link href={sectionPath(section)}>Clear search</Link>}
           </div>
           {!entries.length ? (
@@ -90,7 +91,7 @@ async function Rulebook({ searchParams }: PageProps<"/rulebook">) {
               {q && !total ? <>No matches for “{q}” in {name}. Try fewer words or choose another section.</>
                 : <>No entries on this page. <Link href={sectionPath(section)}>Browse {name}</Link></>}
             </p>
-          ) : <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+          ) : <ul key={JSON.stringify([section, q, page])} className="results-reveal divide-y overflow-hidden rounded-xl border bg-card">
             {entries.map(entry => (
               <li key={entry.ref}>
                 <Link href={rulePath(entry.ref)} prefetch={false}
@@ -126,7 +127,7 @@ function Article({ citation, rule }: { citation: string; rule: RuleDetail | null
   return (
     <>
       <Link href={sectionPath(rule.section)}>← Rulebook · {sections.get(rule.section)?.name}</Link>
-      <article className="mt-7 max-w-3xl">
+      <article key={citation} className="results-reveal mt-7 max-w-3xl">
         <p className={label + " mb-3"}><strong className={guidance ? "bg-[var(--flag)] px-2 py-1" : "text-link"}>
           {guidance ? "Non-binding guidance" : "Binding regulation"}
         </strong> · 2026</p>

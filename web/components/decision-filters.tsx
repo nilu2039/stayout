@@ -52,14 +52,14 @@ function FilterPicker({ name, choices, selected, onChange }: {
       <Popover.Root open={open} onOpenChange={setOpen}>
         <Popover.Trigger id={name} type="button" aria-label={`${name}, ${current}`}
           className={`flex h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 text-sm font-medium hover:border-link focus-visible:outline-2 focus-visible:outline-link data-[state=open]:border-link ${selected.length ? "border-link bg-link-tint text-link" : "bg-card"}`}>
-          <span className="truncate">{current}</span>
-          <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className={`size-4 shrink-0 ${open ? "rotate-180" : ""}`}>
+          <span key={current} className="state-label truncate">{current}</span>
+          <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className={`size-4 shrink-0 motion-safe:transition-transform ${open ? "rotate-180" : ""}`}>
             <path d="m3.5 6 4.5 4.5L12.5 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </Popover.Trigger>
         <Popover.Portal>
           <Popover.Content align="start" sideOffset={6} collisionPadding={12} aria-label={`Filter by ${name}`}
-            className="z-50 w-[max(15rem,var(--radix-popover-trigger-width))] max-w-[var(--radix-popover-content-available-width)] overflow-hidden rounded-xl border bg-card shadow-lg">
+            className="filter-menu z-50 w-[max(15rem,var(--radix-popover-trigger-width))] max-w-[var(--radix-popover-content-available-width)] overflow-hidden rounded-xl border bg-card shadow-lg">
             <Command label={`Search ${plural}`} loop
               filter={(value, query, keywords) => Number(searchable(keywords?.[0] ?? value).includes(searchable(query.trim())))}>
               <Command.Input placeholder={`Search ${plural}…`}

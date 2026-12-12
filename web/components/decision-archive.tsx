@@ -1,5 +1,6 @@
 "use client";
 
+import { ResultsSkeleton } from "@/components/results-skeleton";
 import { useSearchParams } from "next/navigation";
 import { ArchiveLink, DecisionFilters, ExplorerTitle } from "@/components/decision-filters";
 import { DecisionList } from "@/components/decision-list";
@@ -16,14 +17,14 @@ export function DecisionArchive() {
         <ExplorerTitle />
         {isError ? (
           <button className="edit-question mt-7" onClick={() => refetch()}>Couldn’t load decisions. Try again</button>
-        ) : <p role="status" className="mt-7 font-mono text-sm">Loading decisions…</p>}
+        ) : <ResultsSkeleton message="Loading decisions…" />}
       </>
     );
   }
   // Choices are archive-wide. Never present the previous query’s totals as current.
   const controls = <DecisionFilters filters={filters} choices={data.choices} />;
   if (isPlaceholderData) {
-    return <>{controls}<p role="status" className="mt-9 font-mono text-sm">Updating results…</p></>;
+    return <>{controls}<ResultsSkeleton message="Updating results…" /></>;
   }
   const { total, limit, decisions } = data;
   const pages = Math.ceil(total / limit);
@@ -32,14 +33,14 @@ export function DecisionArchive() {
       {controls}
       <div className="mt-9 mb-4 flex items-center justify-between gap-4">
         <h2 className="font-display text-3xl font-bold uppercase italic" aria-live="polite">
-          <span className="text-link">{total}</span> decision{total !== 1 && "s"}
+          <span key={total} className="result-count inline-block text-link">{total}</span> decision{total !== 1 && "s"}
         </h2>
         {decisions.length > 0 && (
           <span className="font-mono text-xs text-faint">{(page - 1) * limit + 1}–{(page - 1) * limit + decisions.length} · Newest first</span>
         )}
       </div>
       {decisions.length > 0 ? <DecisionList decisions={decisions} /> : (
-        <div className="rounded-xl border bg-card p-8 text-center">
+        <div className="results-reveal rounded-xl border bg-card p-8 text-center">
           <p className="mb-3 font-medium">{total ? "This page is out of range." : "No decisions match these filters."}</p>
           <ArchiveLink href={total ? archivePath(filters) : "/decisions"}>{total ? "Go to the first page" : "Clear filters and search"}</ArchiveLink>
         </div>

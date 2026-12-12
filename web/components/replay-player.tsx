@@ -40,6 +40,7 @@ export function ReplayPlayer({ data }: { data: Replay }) {
   const [t0, t1] = [Math.min(...allT), Math.max(...allT)];
   const [t, setT] = useState(t0);
   const [playing, setPlaying] = useState(() => typeof window !== "undefined" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const playbackLabel = playing ? "Pause" : t >= t1 ? "Replay" : "Play";
   const frame = useRef<number | null>(null);
 
   useEffect(() => {
@@ -157,7 +158,7 @@ export function ReplayPlayer({ data }: { data: Replay }) {
       </div>
       <div className="controls">
         <Button type="button" variant="outline" size="sm" onClick={() => { if (t >= t1) setT(t0); setPlaying(!playing); }}>
-          {playing ? "Pause" : t >= t1 ? "Replay" : "Play"}
+          <span key={playbackLabel} className="state-label">{playbackLabel}</span>
         </Button>
         <input type="range" min={t0} max={t1} step={0.05} value={t} aria-label="Time"
           onChange={(e) => { setPlaying(false); setT(Number(e.target.value)); }} />

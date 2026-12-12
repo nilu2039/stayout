@@ -21,6 +21,8 @@ Mark implemented and verified items complete. CI/CD handles release on push.
 StayOut follows the device theme until the reader selects light or dark. The Silverstone
 demo follows both themes. Switching and persistence passed in Chromium on 12 December 2026. See [web guidance](web/AGENTS.md)
 for the palette and remaining browser checks.
+Chromium also passed the interaction and loading checks with standard and reduced motion
+on 12 December 2026. See [Appearance](docs/roadmap.md#appearance) for coverage and pending browsers.
 
 For the [Interactive Rulebook](CLAUDE.md#api-undercutserver-run-with-uv-run-undercut-serve),
 keep the source reference, guidance status and shared explanation limits intact. The local

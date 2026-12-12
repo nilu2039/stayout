@@ -56,6 +56,9 @@ Replays and race charts override both palettes locally with a `#101319` canvas, 
   overhead and angled views, or pause playback. Reduced motion starts paused. The yellow Turn 6 pin
   jumps to the decision below. The cars illustrate the circuit and do not represent incident telemetry.
 - **Motion**: answers and the loader `rise` in (0.5 s). Both turn off under `prefers-reduced-motion`.
+  Use 150–240 ms for count, label, menu, theme, result and copy feedback. Show the actual
+  count throughout. Skeleton rows pulse while loading. Reduced motion keeps them static
+  and shows each control’s final state immediately.
 
 ## Logo
 

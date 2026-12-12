@@ -4,7 +4,7 @@ import type { DecisionSummary } from "@/lib/schemas";
 
 export function DecisionList({ decisions }: { decisions: DecisionSummary[] }) {
   return (
-    <div className="overflow-hidden rounded-2xl border bg-card">
+    <div className="results-reveal overflow-hidden rounded-2xl border bg-card">
       <div className="decision-row bg-[#16191f] font-mono text-[11px] tracking-widest text-white uppercase" aria-hidden>
         <span>Event / Session</span><span>Driver / Team</span><span>Incident</span><span>Ruling</span>
       </div>

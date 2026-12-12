@@ -30,6 +30,9 @@ public API returned 200 for Decisions and Rulebook.
   numbers, Inter for reading, signal red for actions and flag yellow for race control. Generic motorsport
   language only, no F1 marks. `web/DESIGN.md` is the design guide (colours, type, answer layout rules);
   keep it in step with `globals.css` and the components.
+  Keep interaction animations inside `prefers-reduced-motion: no-preference`. Decisions and
+  Rulebook use `ResultsSkeleton`. Report and ruling links share `CopyLink` and only show a check
+  after clipboard success. See the roadmap for Chromium verification and remaining browsers.
   Data: Axios client in `lib/api.ts` (calls the API straight from the browser, not through a Next proxy,
   so the API's per-IP rate limit sees real client IPs; the API allows its origin via `CORS_ORIGINS`),
   React Query hooks in `hooks/` (`use-ask.ts` mutation, `use-by-ref.ts` for `/replay` and

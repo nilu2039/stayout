@@ -1,3 +1,4 @@
+import { ResultsSkeleton } from "@/components/results-skeleton";
 import { dehydrate, HydrationBoundary, QueryClient } from "@tanstack/react-query";
 import { Suspense } from "react";
 import { DecisionArchive } from "@/components/decision-archive";
@@ -17,7 +18,7 @@ export default function Page(props: PageProps<"/decisions">) {
       <Suspense fallback={
         <>
           <ExplorerTitle />
-          <p role="status" className="mt-7 font-mono text-sm">Loading decisions…</p>
+          <ResultsSkeleton message="Loading decisions…" />
         </>
       }>
         <Archive {...props} />

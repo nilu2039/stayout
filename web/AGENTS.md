@@ -39,6 +39,13 @@ palettes, pause and top-down state across switches and the T6 link at mobile or 
 Chromium passed device changes, keyboard switching, reload and narrow layouts down to 320px.
 The production build, lint, TypeScript and 19 tests passed. Safari and Firefox remain unchecked.
 
+## Motion
+
+Keep loading status text accessible and use the final control state for reduced motion.
+On 12 December 2026 Chromium passed at 1280px with motion and 320px with reduced motion.
+Checked archive search and loading, Rulebook results, replay controls, theme and copy feedback.
+Build, lint, TypeScript and 19 tests passed. Safari and Firefox remain unchecked.
+
 ## Decisions Explorer
 
 Keep the six searchable filters in `components/decision-filters.tsx` consistent with the

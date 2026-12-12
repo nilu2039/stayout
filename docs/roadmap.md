@@ -16,6 +16,13 @@ After each task, update the relevant items here and the applicable agent guide. 
 
 ## Appearance
 
+- [x] Added short transitions for counts, filter menus and labels, replay controls, theme icons,
+  loaded results and successful link copies. Decisions and Rulebook share a loading skeleton.
+  On 12 December 2026 Chromium passed at 1280px with motion and 320px with reduced motion,
+  including a delayed archive query, a simulated report and clipboard failure.
+  The production build, lint, TypeScript and all 19 web tests passed.
+- [ ] Check these transitions and reduced motion in Safari and Firefox.
+
 - [x] Added light and dark themes on 12 December 2026. The header remembers a manual choice and
   otherwise follows the device. Verified in Chromium at 320, 390 and 1280px on the home page,
   a simulated report, Decisions Explorer, a ruling and Rulebook B1.8.5.
