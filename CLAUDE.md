@@ -55,6 +55,14 @@ CI/CD handles release on push.
   The dump leaves out `shared_questions` (share links are written on the server), so `pg_restore --clean`
   keeps the server's copy; since the server never runs Alembic, the API creates that table at startup
   (`shares.ensure_table`). A change to that table needs a hand-run ALTER on the server.
+  The site is being renamed to Stay Out at `stayout.fyi` (Cloudflare DNS only, front end on Vercel). On 12 December
+  the server's `CORS_ORIGINS` got `https://stayout.fyi` and its `www`, beside `undercut.nilanjan.xyz` (preflight
+  verified for all three). Remaining: the visible rename and logo, `NEXT_PUBLIC_SITE_URL` in Vercel, then a 308
+  from the old domain. The repo and package stay `undercut`.
+  `api.stayout.fyi` (A record to the VPS, DNS only) is a second site block in `~/proxy/Caddyfile` for the same
+  API, verified on 12 December (health, CORS). Remaining: set `NEXT_PUBLIC_API_URL` to it in Vercel and redeploy;
+  `deploy.sh` and the docs still use `undercut-api.nilanjan.xyz`, which keeps working. The Caddyfile is a
+  single-file mount: append or overwrite it in place (never `sed -i`), then validate and reload.
 - `docs/` — `api/` (HTTP API reference, one page per endpoint; keep in sync with `undercut/server/`),
   `parser-choice.md`.
 - `docker-compose.yml` (repo root) — `pgvector/pgvector:pg17` + `redis:7`. `.env` at repo root

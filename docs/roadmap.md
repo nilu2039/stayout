@@ -90,6 +90,7 @@ archived wording. ISC appendices remain incomplete and incident-date matching be
 
 ## Engineering work across phases
 
+- [ ] **Rename to Stay Out** — `stayout.fyi` is bought and allowed by the live API. Rename the visible site and logo, set `NEXT_PUBLIC_SITE_URL`, then redirect the old domain.
 - [ ] **Incremental ingestion** — Preserve labels, embeddings and replays for unchanged decisions. Reprocess new and revised documents before scheduling automatic updates.
 - [ ] **Streaming answers** — Show progress for uncached questions and verify citations before marking an answer complete.
 - [ ] **Answer verification** — Check numerical claims, including “only” and “all” claims about subsets, against database results.
