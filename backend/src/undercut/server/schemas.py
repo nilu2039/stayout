@@ -1,9 +1,11 @@
 """Request and response models for the HTTP API (see docs/api.md)."""
 
+from datetime import date as Date
 from datetime import datetime
 
 from pydantic import BaseModel, Field
 
+from undercut.decisions.explorer import DecisionScope
 from undercut.replays import Timing
 
 
@@ -34,6 +36,7 @@ class CitedDecision(BaseModel):
 class MatchingCounts(BaseModel):
     """Every 2026 decision matching the question's scope (offence types, drivers, events), counted in SQL."""
 
+    filters: DecisionScope
     total: int
     in_tables: int  # multi-driver decisions (deleted lap times, SC2-SC1 times)
     by_outcome: dict[str, int]  # "penalty": 12, most first
@@ -100,3 +103,50 @@ class ReplayResponse(BaseModel):
     timing: Timing  # what `at` is (replays.Timing)
     track: list[list[int]]  # [[x, y], ...] one lap; empty if no outline is stored
     cars: list[ReplayCar]
+
+
+class DecisionSummary(BaseModel):
+    ref: str
+    title: str
+    date: Date | None
+    event: str
+    doc_number: int
+    session: str | None
+    driver: str | None
+    drivers: list[str]
+    team: str | None
+    offence_type: str | None
+    penalty_type: str | None
+    penalty_value: str | None
+    outcome: str | None
+    has_replay: bool
+
+
+class DecisionPage(BaseModel):
+    total: int
+    page: int
+    limit: int
+    choices: dict[str, list[str]]
+    decisions: list[DecisionSummary]
+
+
+class ArticleText(BaseModel):
+    ref: str
+    doc_type: str
+    issue: int
+    pages: list[int] | None
+    text: str
+
+
+class DecisionArticle(BaseModel):
+    ref: str
+    source: ArticleText | None
+
+
+class DecisionDetail(DecisionSummary):
+    url: str
+    decision: str | None
+    reasons: str | None
+    penalty_points: int | None
+    articles: list[DecisionArticle]
+    similar: list[DecisionSummary]

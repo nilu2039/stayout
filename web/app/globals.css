@@ -288,10 +288,12 @@ main .season {
   background: #393d43; border-radius: 14px;
 }
 .tally > div {
-  flex: 1 1 192px; display: flex; flex-direction: row-reverse; align-items: center;
+  position: relative; flex: 1 1 192px; display: flex; flex-direction: row-reverse; align-items: center;
   justify-content: center; gap: 14px; padding: 18px; color: white; background: #16191f;
 }
 .tally > div:first-child { flex-grow: 1.3; flex-basis: 252px; background: #c72717; }
+.tally a::after { content: ""; position: absolute; inset: 0; }
+.tally > div:has(a:hover) { background: var(--accent); }
 .tally dt {
   max-width: 16ch; font: 500 12px/1.45 var(--font-jetbrains), monospace;
   letter-spacing: .06em; text-transform: uppercase; text-wrap: balance;
@@ -341,4 +343,14 @@ main .season {
   .incident-player { padding: 16px; }
   .replay { padding: 10px; }
   .replay .readout th, .replay .readout td { padding-right: 2px; }
+}
+
+/* Decision archive: align the desktop columns, then stack the metadata on narrow screens. */
+.decision-row {
+  display: grid; grid-template-columns: 1.1fr 1.15fr 2fr 1fr 20px;
+  align-items: center; gap: 22px; padding: 14px 22px; overflow-wrap: anywhere;
+}
+@media (width < 1024px) {
+  a.decision-row { grid-template-columns: minmax(0,1fr) auto; gap: 8px; padding: 16px; }
+  div.decision-row { display: none; }
 }

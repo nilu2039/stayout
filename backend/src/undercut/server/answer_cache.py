@@ -12,7 +12,7 @@ log = logging.getLogger(__name__)
 
 def key(question: str) -> str:
     # Same question with different spacing or case shares an answer. Bump the version when answers change shape.
-    return "ask:v2:" + hashlib.sha256(shares.normalise(question).encode()).hexdigest()
+    return "ask:v3:" + hashlib.sha256(shares.normalise(question).encode()).hexdigest()
 
 
 def get(question: str) -> AskResponse | None:

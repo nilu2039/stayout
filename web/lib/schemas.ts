@@ -12,6 +12,7 @@ export const askResponseSchema = z.object({
   /** Every decision matching the question's scope, counted by the API (null for one incident or a rule). */
   matching: z
     .object({
+      filters: z.object({ driver: z.array(z.string()), event: z.array(z.string()), offence: z.array(z.string()) }).optional(),
       total: z.number(),
       in_tables: z.number(),
       by_outcome: z.record(z.string(), z.number()),
@@ -69,3 +70,46 @@ export type CitedDecision = z.infer<typeof citedDecisionSchema>;
 export type AskResponse = z.infer<typeof askResponseSchema>;
 export type RacePositions = z.infer<typeof racePositionsSchema>;
 export type Replay = z.infer<typeof replaySchema>;
+
+const strings = z.array(z.string());
+const decisionSummarySchema = z.object({
+  ref: z.string(),
+  title: z.string(),
+  date: z.string().nullable(),
+  event: z.string(),
+  doc_number: z.number(),
+  session: z.string().nullable(),
+  driver: z.string().nullable(),
+  drivers: strings,
+  team: z.string().nullable(),
+  offence_type: z.string().nullable(),
+  penalty_type: z.string().nullable(),
+  penalty_value: z.string().nullable(),
+  outcome: z.string().nullable(),
+  has_replay: z.boolean(),
+});
+
+export const decisionPageSchema = z.object({
+  total: z.number(),
+  page: z.number(),
+  limit: z.number(),
+  choices: z.object({ driver: strings, team: strings, event: strings, session: strings, offence: strings, penalty: strings }),
+  decisions: z.array(decisionSummarySchema),
+});
+
+export const decisionDetailSchema = decisionSummarySchema.extend({
+  url: z.string(),
+  decision: z.string().nullable(),
+  reasons: z.string().nullable(),
+  penalty_points: z.number().nullable(),
+  articles: z.array(z.object({
+    ref: z.string(),
+    source: z.object({
+      ref: z.string(), doc_type: z.string(), issue: z.number(), pages: z.array(z.number()).nullable(), text: z.string(),
+    }).nullable(),
+  })),
+  similar: z.array(decisionSummarySchema),
+});
+
+export type DecisionSummary = z.infer<typeof decisionSummarySchema>;
+export type DecisionPage = z.infer<typeof decisionPageSchema>;

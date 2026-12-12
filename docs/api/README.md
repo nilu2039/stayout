@@ -7,8 +7,8 @@ every fact points at a real decision or article.
 
 | Metadata | Value |
 | --- | --- |
-| Last updated | 2026-12-09 |
-| Scope | Current implementation: health, search, ask, race positions, replay |
+| Last updated | 2026-12-12 |
+| Scope | Current implementation: health, decisions, search, ask, shared questions, race positions, replay |
 | Base URL | Live: `https://undercut-api.nilanjan.xyz`; local: `http://127.0.0.1:8000` |
 | API version | No version prefix; FastAPI app version `0.1.0` |
 
@@ -26,6 +26,8 @@ the port, `--reload` restarts on code changes). Postgres and Redis must be runni
 | Method | Path | Purpose | Costs OpenAI calls |
 | --- | --- | --- | --- |
 | GET | [/health](health/get-health.md) | Probe Postgres and Redis | No |
+| GET | [/decisions](decisions/list-decisions.md) | Browse and filter decision summaries | No |
+| GET | [/decisions/detail](decisions/get-decision.md) | Read a ruling, articles and similar incidents | No |
 | GET | [/search](search/search-documents.md) | Rank documents for a query, no generated answer | 1 embedding, except `mode=keyword` |
 | POST | [/ask](ask/ask-question.md) | Answer a question with cited decisions and articles | 1 embedding + 2 chat calls; none when cached |
 | GET | [/race-positions](race-positions/get-race-positions.md) | Lap-by-lap positions in a decision's race, with the incident lap | No |
@@ -71,7 +73,7 @@ them in a URL.
   `application/json`.
 - JSON bodies accept unknown extra fields and ignore them.
 - Query parameters not listed on an endpoint's page are ignored.
-- There is no pagination; `/search` returns at most `k` results.
+- `/decisions` supports pagination. `/search` returns at most `k` results.
 - Every operation finishes before its response; there are no queues or background jobs.
 - `HEAD` is not supported: `HEAD /health` returns `405`.
 - CORS: browsers may call the API from the origins in `CORS_ORIGINS` (a JSON list in `.env`;
@@ -175,6 +177,7 @@ were checked against the running app on 2026-11-30; the 503s on 2026-12-04.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-12 | Added the Decisions Explorer endpoints and matching filters to answers. |
 | 2026-12-09 | The International Sporting Code (main articles, 2026 version of 25 June) is searchable as `ISC <paragraph>` refs; ask adds up to 3 rule chunks beyond its top 12 documents. |
 | 2026-12-09 | New endpoint [/questions/{id}](questions/get-shared-question.md) for short share links; ask returns `id` and stores each answered question. |
 | 2026-12-09 | ask: new `matching` field (SQL counts over the question's scope); driver scopes include multi-driver tables. |

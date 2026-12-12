@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 
 from undercut.config import get_settings
 from undercut.db import get_engine
+from undercut.decisions.explorer import DecisionScope
 from undercut.decisions.extract import OffenceType
 from undercut.decisions.header import citations
 from undercut.models import Decision, RegulationChunk
@@ -60,6 +61,9 @@ class Scope(BaseModel):
         description="True when the question asks whether one specific decision (a driver's, at an event) was "
         "fair, harsh, lenient or consistent with others.",
     )
+
+    def decision_scope(self) -> DecisionScope:
+        return DecisionScope(driver=self.drivers, event=self.events, offence=list(self.offence_types))
 
 
 SCOPE_PROMPT = """Map a question about 2026 FIA Formula 1 stewards' decisions to filters.
@@ -198,14 +202,7 @@ def _filters(s: Scope) -> list[ColumnElement[bool]]:
     """
     if not s.offence_types and not s.drivers:
         return []
-    where: list[ColumnElement[bool]] = []
-    if s.offence_types:
-        where.append(Decision.offence_type.in_(s.offence_types))
-    if s.drivers:
-        where.append(Decision.drivers.overlap(s.drivers))
-    if s.events:
-        where.append(Decision.event.in_(s.events))
-    return where
+    return s.decision_scope().predicates()
 
 
 def matching(s: Scope) -> list[Decision]:

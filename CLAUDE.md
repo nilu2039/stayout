@@ -223,12 +223,17 @@ Open, non-commercial project meant for public use. No F1 logos.
     Bump "Last updated" and add a changelog row on every page you touch; add new pages to the
     index table. Verify relative links resolve. FastAPI's `/docs` is generated; `docs/api/` is
     the human-written contract.
+- `GET /decisions` and `GET /decisions/detail?ref=` power the Decisions Explorer at `/decisions`.
+  Server pages prefetch with a request-local QueryClient. HydrationBoundary shares the results with
+  `useDecisions` and `useDecision`. Keep their query keys and fetchers together in `web/lib/decision-queries.ts`.
+  Filters and pagination update the URL and query the API directly from the browser.
+  `matching.filters` carries the same scope used by the SQL tally and the archive in `decisions/explorer.py`.
 - `GET /health`, `GET /search?q=&k=&mode=` (hits only), `POST /ask {"question"}` → answer,
   `cited_decisions` (ref, title, FIA PDF url), `cited_articles`, `matching`, `id`, `cached`;
   `GET /questions/{id}` → the question behind a share link. `shares.py`: id = first 8 chars of the URL-safe
   base64 SHA-256 of the normalised question (same normalisation as the cache key), stored after every
   successful `/ask` (cached too; insert ignored if it exists; a failed write gives `id: null`), never deleted.
-- `/ask` answers are cached in Redis for a day (`ask:v2:<sha256 of the lower-cased question>`) and
+- `/ask` answers are cached in Redis for a day (`ask:v3:<sha256 of the lower-cased question>`) and
   limited per client IP by a token bucket (`db.take_token`, one Lua script in Redis): `ASK_BURST` (5) uncached
   questions at once, refilled at `ASK_LIMIT_PER_HOUR` (30, one every 2 min); 429 when empty.
   `server/spend_cap.py`: the model cost of each uncached answer (LangChain usage metadata priced with

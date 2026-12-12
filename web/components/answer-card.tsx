@@ -1,12 +1,13 @@
+import Link from "next/link";
 import { AnswerText } from "@/components/answer-text";
 import { articleChip } from "@/components/chips";
 import { CitedDecision, Toggle } from "@/components/cited-decision";
 import { LeadReplay } from "@/components/lead-replay";
 import { ShareBar } from "@/components/share-bar";
 import { Badge } from "@/components/ui/badge";
+import { archivePath, label } from "@/lib/decisions";
 import type { AskResponse } from "@/lib/schemas";
 
-const PENALTY: Record<string, string> = { none: "No penalty", unknown: "Not extracted" };
 const FEW = 2; // For broad answers a single incident replay would be misleading.
 
 /** Use counts from the API, which cover the full scope even when only a few decisions are cited. */
@@ -15,14 +16,24 @@ function Tally({ m }: { m: NonNullable<AskResponse["matching"]> }) {
     <dl className="tally" aria-label="Decision breakdown">
       <div>
         <dt>
-          Matching decision{m.total === 1 ? "" : "s"} in 2026
+          {m.filters ? (
+            <Link href={archivePath(m.filters)} className="text-white underline" aria-label={`View all ${m.total} matching decisions`}>
+              View matching decision{m.total === 1 ? "" : "s"} →
+            </Link>
+          ) : <>Matching decision{m.total === 1 ? "" : "s"} in 2026</>}
           {m.in_tables > 0 && <span className="block">{m.in_tables} multi-driver</span>}
         </dt>
         <dd>{m.total}</dd>
       </div>
       {Object.entries(m.by_penalty_type).map(([type, count]) => (
         <div key={type}>
-          <dt>{PENALTY[type] ?? type.replaceAll("_", " ")}</dt>
+          <dt>
+            {m.filters ? (
+              <Link href={archivePath({ ...m.filters, penalty: [type] })} className="text-white hover:underline" aria-label={`View ${count} · ${label(type)}`}>
+                {label(type)} →
+              </Link>
+            ) : label(type)}
+          </dt>
           <dd>{count}</dd>
         </div>
       ))}

@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { decisionPath } from "@/lib/decisions";
 import type { ReactNode } from "react";
 import { RaceChart } from "@/components/race-chart";
 import { ReplayPlayer } from "@/components/replay-player";
@@ -39,7 +41,9 @@ export function CitedDecision({ decision: d }: { decision: Decision }) {
             {d.ref} ↗
           </a>
         ) : <span className="font-mono text-[0.8rem]">{d.ref}</span>}
-        {d.title && <span className="text-muted-foreground">{d.title}</span>}
+        <Link href={decisionPath(d.ref)} className="font-medium text-foreground hover:text-link hover:underline">
+          {d.title ?? "Read ruling"} →
+        </Link>
       </div>
       <div className="flex flex-wrap gap-x-5">
         {replay && <Toggle label="Replay"><ReplayPlayer data={replay} /></Toggle>}

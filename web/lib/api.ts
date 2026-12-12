@@ -1,9 +1,9 @@
 import axios from "axios";
 import type { z } from "zod";
 // relative with .ts so `node --test` (no path aliases) can load this file
-import { askResponseSchema, errorBodySchema, sharedQuestionSchema, type AskResponse } from "./schemas.ts";
+import { askResponseSchema, decisionDetailSchema, decisionPageSchema, errorBodySchema, sharedQuestionSchema, type AskResponse } from "./schemas.ts";
 
-/** Called from the browser, not a Next proxy, so the API's per-IP rate limit sees real client IPs. */
+/** Shared by server prefetch and browser requests. /ask goes directly from the browser for IP limits. */
 export const api = axios.create({ baseURL: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000" });
 
 export async function askQuestion(question: string): Promise<AskResponse> {
@@ -21,13 +21,22 @@ export async function getSharedQuestion(id: string): Promise<string | null> {
 }
 
 /** `GET path?ref=`, checked against `schema`; null when the decision has none (404). */
-export async function getByRef<T>(path: string, ref: string, schema: z.ZodType<T>): Promise<T | null> {
+export async function getByRef<T>(path: string, ref: string, schema: z.ZodType<T>, signal?: AbortSignal): Promise<T | null> {
   try {
-    return schema.parse((await api.get<unknown>(path, { params: { ref } })).data);
+    return schema.parse((await api.get<unknown>(path, { params: { ref }, signal })).data);
   } catch (e) {
     if (axios.isAxiosError(e) && e.response?.status === 404) return null;
     throw e;
   }
+}
+
+export async function getDecisions(query: string, signal?: AbortSignal) {
+  const response = await api.get<unknown>("/decisions", { params: new URLSearchParams(query), signal });
+  return decisionPageSchema.parse(response.data);
+}
+
+export function getDecision(ref: string, signal?: AbortSignal) {
+  return getByRef("/decisions/detail", ref, decisionDetailSchema, signal);
 }
 
 /** The API's error text for 429/503/422, else a generic message (500s are plain text). */

@@ -93,6 +93,16 @@ the question and counts span the page, with the ruling on the left and evidence 
 On small screens the ruling comes first. Edit question reopens the existing draft and New question
 returns to the empty form.
 
+## Decisions Explorer
+
+The header links to `/decisions`. Six filters and a keyword search narrow the archive.
+The URL carries the selected values and page. The desktop timing table stacks into rows on phones.
+A report’s total links to all matches and each penalty count opens that subset.
+
+Each ruling has a permanent page at `/decisions/<season>/<event>/<document number>`.
+The left column shows the FIA wording. The right column holds the replay and expandable article references.
+The page links to the original PDF, driver and event filters, and similar rulings.
+
 ## Question report
 
 `lib/blocks.ts` turns the model's plain lines into sections, cases and compact lists.

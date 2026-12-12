@@ -204,6 +204,8 @@ Pushes that don't touch `web/` skip the Vercel build ([`web/vercel.json`](web/ve
 | Endpoint | |
 |---|---|
 | `GET /health` | Database and Redis status |
+| `GET /decisions` | [Browse and filter rulings](docs/api/decisions/list-decisions.md) without a model call |
+| `GET /decisions/detail?ref=` | [Ruling, reasons, FIA PDF, articles and similar incidents](docs/api/decisions/get-decision.md) |
 | `GET /search?q=&k=&mode=` | Keyword, vector or hybrid search hits |
 | `POST /ask` | Cited answer (cached for a day, 30 new questions per IP per hour, daily spend cap) |
 | `GET /replay?ref=` | Incident replay for a decision |

@@ -44,7 +44,7 @@ def client(monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
             cited,
             ["B5.13.2"],
             [],
-            Scope(offence_types=[], events=[], drivers=[]),
+            Scope(offence_types=["safety_car_vsc"], events=["Las Vegas Grand Prix"], drivers=["Isack Hadjar"]),
             Tally(3, 1, {"penalty": 2, "no_further_action": 1}, {"time_penalty": 2, "none": 1}),
         )
 
@@ -85,6 +85,11 @@ def test_ask_answers_then_serves_from_cache(client: TestClient) -> None:
     ]
     assert body["cited_articles"] == ["B5.13.2"] and body["cached"] is False
     assert body["matching"] == {
+        "filters": {
+            "offence": ["safety_car_vsc"],
+            "event": ["Las Vegas Grand Prix"],
+            "driver": ["Isack Hadjar"],
+        },
         "total": 3,
         "in_tables": 1,
         "by_outcome": {"penalty": 2, "no_further_action": 1},
@@ -93,6 +98,7 @@ def test_ask_answers_then_serves_from_cache(client: TestClient) -> None:
 
     again = client.post("/ask", json={"question": "  what did HADJAR get in vegas? "})
     assert again.json()["cached"] is True
+    assert again.json()["matching"] == body["matching"]
     assert len(CALLS) == 1
     assert again.json()["id"] == body["id"] == shares.share_id("What did Hadjar get in Vegas?")
 

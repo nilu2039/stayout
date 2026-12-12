@@ -32,7 +32,9 @@ def ask(body: AskRequest, request: Request) -> AskResponse:
         answer=result.answer,
         cited_decisions=[CitedDecision(**vars(d)) for d in result.cited_decisions],
         cited_articles=result.cited_articles,
-        matching=MatchingCounts(**vars(result.tally)) if result.tally else None,
+        matching=MatchingCounts(filters=result.scope.decision_scope(), **vars(result.tally))
+        if result.tally
+        else None,
         id=shares.save(body.question),
     )
     answer_cache.put(response)

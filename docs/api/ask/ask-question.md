@@ -6,7 +6,7 @@ decision comes with a link to the FIA PDF.
 
 | Metadata | Value |
 | --- | --- |
-| Last updated | 2026-12-09 |
+| Last updated | 2026-12-12 |
 | Availability | All environments |
 
 ## Endpoint and access
@@ -46,6 +46,7 @@ curl -X POST http://127.0.0.1:8000/ask \
 | `cited_decisions[].url` | string | Yes | The FIA PDF on fia.com; null as above. |
 | `cited_articles` | string array | No | Regulation, guideline and ISC refs cited, normalised (`B5.13.2(b)` → `B5.13.2b`). |
 | `matching` | object | Yes | For a question across decisions (an offence type, a driver's season, "how many"): every 2026 decision in that scope, counted in the database rather than by the model. `null` for one incident or a rule question. |
+| `matching.filters` | object | No | Arrays named `driver`, `event` and `offence`. Send each value as a repeated query parameter to [GET /decisions](../decisions/list-decisions.md) to browse every match. |
 | `matching.total` | integer | No | Matching decisions. A multi-driver table (deleted lap times, SC2-SC1 times) counts once. |
 | `matching.in_tables` | integer | No | How many of them are multi-driver tables. |
 | `matching.by_outcome` | object | No | Outcome → count (`penalty`, `no_further_action`, `no_penalty`, `administrative`, or `unknown` if not extracted), most first. |
@@ -165,6 +166,7 @@ says so and cites nothing; this is a 200, not an error.
 | Date | Change |
 | --- | --- |
 | 2026-12-09 | Up to 3 rule chunks are added beyond the top 12 documents; the International Sporting Code (`ISC 14.1.1`, …) can be cited. |
+| 2026-12-12 | Added `matching.filters` and bumped the cache key to `ask:v3:`. |
 | 2026-12-09 | Fairness questions about one decision now match that decision's offence type across drivers (`matching` counts its precedents, not the driver's other decisions at the event). |
 | 2026-12-09 | New `id` field (short share links); every answered question is stored for its link. |
 | 2026-12-09 | New `matching` field: counts of every decision in the question's scope, from SQL. Driver questions now include multi-driver tables (deleted lap times). Cache key is now `ask:v2:`. |
