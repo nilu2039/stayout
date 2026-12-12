@@ -2,7 +2,7 @@
 
 Created 12 December 2026 · Proposed priorities
 
-**First milestone complete.** Fans can browse every decision behind a report’s totals, filter to race sessions and share a link to one ruling.
+**Decisions Explorer and Interactive Rulebook complete.** Fans can browse every decision behind a report’s totals, filter to race sessions and share a link to one ruling.
 
 After each task, update the relevant items here and the applicable agent guide. Check off work once implemented and verified. CI/CD handles release on push. Link an issue or PR when available. Revisit impact and effort estimates as usage and feedback grow.
 
@@ -20,9 +20,19 @@ Completed on 12 December 2026. [Archive API](api/decisions/list-decisions.md) ·
 
 ### Interactive rulebook · High impact · Low to medium effort
 
-- [ ] Make article citations open the original wording, issue, page and a plain-English explanation.
-- [ ] Show related decisions and clearly distinguish guidance from binding rules.
-- [ ] Let readers browse the rulebook by section and article.
+Completed on 12 December 2026. [Browse](api/rules/list-rules.md) · [Article detail](api/rules/get-rule.md) · [Explanations](api/rules/explain-rule.md).
+
+- [x] Make article citations open the original wording, issue, page and a plain-English explanation.
+- [x] Show related decisions and clearly distinguish guidance from binding rules.
+- [x] Let readers browse the rulebook by section and article.
+- [x] Explain section search and offer clickable examples. All 27 examples returned matches in their sections.
+- [x] Link each article to its first page in the original FIA PDF. All nine downloads matched the archived files byte for byte.
+- [ ] Distinguish appendix citations from similarly numbered articles when indexing decisions.
+
+Verified with the local archive, a live explanation and production-rendered pages for search,
+pagination, rules, guidance, parent fallback and missing sources. After the local API restart,
+B1.8.5 rendered with 36 citing decisions. The rulebook shows the latest
+archived wording. ISC appendices remain incomplete and incident-date matching belongs to Phase 3.
 
 ### Shareable reports
 

@@ -90,6 +90,8 @@ says so and cites nothing; this is a 200, not an error.
 
 ## Rate limit, spend cap and caching
 
+Uncached [article explanations](../rules/explain-rule.md) use the same IP bucket and daily budget.
+
 - **Cache first:** the question is lower-cased and its whitespace collapsed, then hashed; a
   cached answer for the same text is returned immediately with `cached: true`. Cached answers
   do not count towards the rate limit or the spend cap. Entries live for `ASK_CACHE_TTL_SECONDS` (24 hours).
@@ -136,7 +138,7 @@ says so and cites nothing; this is a 200, not an error.
 ## Client integration notes
 
 - Render `answer` with its `[ref]` markers as links: decision refs to their
-  `cited_decisions[].url`, article refs as labels or tooltips.
+  `cited_decisions[].url`, article refs to [rule detail](../rules/get-rule.md).
 - Treat answers as a research aid: they summarise FIA documents but can misread them. Show the
   cited sources next to the answer.
 - To refresh a cached answer before it expires, change the question text (or clear the cache
@@ -166,6 +168,7 @@ says so and cites nothing; this is a 200, not an error.
 | Date | Change |
 | --- | --- |
 | 2026-12-09 | Up to 3 rule chunks are added beyond the top 12 documents; the International Sporting Code (`ISC 14.1.1`, …) can be cited. |
+| 2026-12-12 | Linked article sources and documented shared explanation limits. |
 | 2026-12-12 | Added `matching.filters` and bumped the cache key to `ask:v3:`. |
 | 2026-12-09 | Fairness questions about one decision now match that decision's offence type across drivers (`matching` counts its precedents, not the driver's other decisions at the event). |
 | 2026-12-09 | New `id` field (short share links); every answered question is stored for its link. |

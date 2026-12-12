@@ -8,7 +8,7 @@ every fact points at a real decision or article.
 | Metadata | Value |
 | --- | --- |
 | Last updated | 2026-12-12 |
-| Scope | Current implementation: health, decisions, search, ask, shared questions, race positions, replay |
+| Scope | Current implementation: health, decisions, rulebook, search, ask, shared questions, race positions, replay |
 | Base URL | Live: `https://undercut-api.nilanjan.xyz`; local: `http://127.0.0.1:8000` |
 | API version | No version prefix; FastAPI app version `0.1.0` |
 
@@ -28,6 +28,9 @@ the port, `--reload` restarts on code changes). Postgres and Redis must be runni
 | GET | [/health](health/get-health.md) | Probe Postgres and Redis | No |
 | GET | [/decisions](decisions/list-decisions.md) | Browse and filter decision summaries | No |
 | GET | [/decisions/detail](decisions/get-decision.md) | Read a ruling, articles and similar incidents | No |
+| GET | [/rules](rules/list-rules.md) | Browse and search one section | No |
+| GET | [/rules/detail](rules/get-rule.md) | Read an article and its citing decisions | No |
+| POST | [/rules/explain](rules/explain-rule.md) | Explain one source in plain English | One chat call on a cache miss |
 | GET | [/search](search/search-documents.md) | Rank documents for a query, no generated answer | 1 embedding, except `mode=keyword` |
 | POST | [/ask](ask/ask-question.md) | Answer a question with cited decisions and articles | 1 embedding + 2 chat calls; none when cached |
 | GET | [/race-positions](race-positions/get-race-positions.md) | Lap-by-lap positions in a decision's race, with the incident lap | No |
@@ -44,7 +47,7 @@ There is no authentication. Any caller can use every endpoint, on the live API t
 listens on `127.0.0.1` only; the live API runs in Docker behind a Caddy reverse proxy, which sets the client IP
 the API sees (`X-Forwarded-For`). The only per-caller control is the
 [`/ask` rate limit](ask/ask-question.md#rate-limit-spend-cap-and-caching), keyed by the client IP the server
-sees; a daily spend cap on `/ask` applies to all callers together.
+sees. Uncached `/ask` and `/rules/explain` calls share this limit and a daily spend cap across callers.
 
 All endpoints are available in every environment; there are no development-only routes.
 
@@ -109,8 +112,8 @@ Validation and routing errors use FastAPI's default JSON shape, with a `detail` 
 | 422 | `{"detail": [ … ]}` as above | A missing, too short/long or wrongly typed field; a missing, non-object or malformed JSON body (`type: "json_invalid"` for malformed JSON). Fix the listed fields. |
 | 404 | `{"detail": "Not Found"}` | Unknown path. Check the path. |
 | 405 | `{"detail": "Method Not Allowed"}` | Known path, wrong method, including `HEAD`. |
-| 429 | `{"detail": "limit reached: 5 new questions at once, then 30 per hour; try again in a few minutes"}` | `/ask` only: this IP used its burst of uncached questions (5, refilled at 30 an hour). Wait a few minutes or ask a cached question. |
-| 503 | `{"detail": "…"}` | `/ask` only: today's spend cap is reached, Redis is down so it can't be checked, or the OpenAI call failed. See [ask errors](ask/ask-question.md#error-responses). |
+| 429 | `{"detail": "limit reached: 5 new questions at once, then 30 per hour; try again in a few minutes"}` | `/ask` and `/rules/explain` — this IP used its burst of uncached questions (5, refilled at 30 an hour). Wait a few minutes or ask a cached question. |
+| 503 | `{"detail": "…"}` | `/ask` and `/rules/explain` — today's spend cap is reached, Redis is down so it can't be checked, or the OpenAI call failed. See [ask errors](ask/ask-question.md#error-responses). |
 | 500 | Plain text `Internal Server Error` (`text/plain`) | Database, Redis (for `/health`), OpenAI or an unexpected failure. Details are withheld. Retry later; the endpoints write nothing permanent, so retries are safe. |
 
 Endpoint-specific errors are on each page.
@@ -136,6 +139,7 @@ Endpoint-specific errors are on each page.
   fia.com, the 2026 regulations (Sections A–F) and the two stewards' guideline documents. Events
   not yet scraped (for example a race after the last scrape) are unknown to the API, and
   answers say so rather than guess.
+- `/rules/explain` sends the archived excerpt to OpenAI on a cache miss. Rulebook searches appear in query strings.
 - `/search` (in `vector` and `hybrid` mode) and `/ask` send the question text to OpenAI.
   Do not put personal data in questions.
 - `/ask` responses, including the question text, are stored in Redis for 24 hours. The cache key
@@ -153,7 +157,7 @@ Endpoint-specific errors are on each page.
 1. Call [/health](health/get-health.md) once to confirm Postgres and Redis are up.
 2. Send the user's question to [/ask](ask/ask-question.md). Render `answer`, turning each
    inline `[ref]` into a link: decision refs to the matching `cited_decisions[].url` (the FIA
-   PDF), article refs as labels.
+   PDF), article refs to [the matching rule](rules/get-rule.md).
 3. For each cited decision, call [/replay](replay/get-replay.md) and
    [/race-positions](race-positions/get-race-positions.md); show a replay or position chart for each
    that returns `200`.
@@ -177,6 +181,7 @@ were checked against the running app on 2026-11-30; the 503s on 2026-12-04.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-12 | Added rulebook browsing, source lookup and explanations with shared limits. |
 | 2026-12-12 | Added the Decisions Explorer endpoints and matching filters to answers. |
 | 2026-12-09 | The International Sporting Code (main articles, 2026 version of 25 June) is searchable as `ISC <paragraph>` refs; ask adds up to 3 rule chunks beyond its top 12 documents. |
 | 2026-12-09 | New endpoint [/questions/{id}](questions/get-shared-question.md) for short share links; ask returns `id` and stores each answered question. |

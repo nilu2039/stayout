@@ -1,3 +1,4 @@
+import { rulePath } from "@/lib/rulebook";
 import Link from "next/link";
 import { AnswerText } from "@/components/answer-text";
 import { articleChip } from "@/components/chips";
@@ -78,7 +79,7 @@ export function AnswerCard({ data }: { data: AskResponse }) {
                 )}
                 {articles > 0 && (
                   <div className="mt-3 flex flex-wrap gap-1.5">
-                    {data.cited_articles.map((a) => <Badge key={a} className={articleChip}>{a}</Badge>)}
+                    {data.cited_articles.map((a) => <Badge asChild key={a} className={articleChip}><Link href={rulePath(a)} prefetch={false}>{a}</Link></Badge>)}
                   </div>
                 )}
               </Toggle>

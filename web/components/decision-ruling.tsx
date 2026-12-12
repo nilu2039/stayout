@@ -1,5 +1,6 @@
 "use client";
 
+import { rulePath } from "@/lib/rulebook";
 import Link from "next/link";
 import { DecisionList } from "@/components/decision-list";
 import { LeadReplay } from "@/components/lead-replay";
@@ -50,14 +51,17 @@ export function DecisionRuling({ decisionRef }: { decisionRef: string }) {
           <h2 className="report-heading">Articles cited</h2>
           {!d.articles.length && <p className="text-sm text-muted-foreground">No article references extracted. Check the FIA document.</p>}
           {d.articles.map(({ ref, source }) => source ? (
-            <details key={ref} className="mb-2 rounded-xl border bg-card p-4">
-              <summary className="cursor-pointer font-mono text-sm font-semibold">{ref}</summary>
-              <p className="my-3 font-mono text-xs text-muted-foreground">
-                {source.doc_type === "guideline" ? "Guidance" : "Regulation"} · {source.ref} · Issue {source.issue}
-                {!!source.pages?.length && ` · p. ${source.pages.join(", ")}`}
-              </p>
-              <p className="text-sm leading-relaxed whitespace-pre-line">{source.text}</p>
-            </details>
+            <div key={ref} className="mb-2 rounded-xl border bg-card p-4">
+              <Link href={rulePath(ref)} className="font-mono text-sm font-semibold">{ref} →</Link>
+              <details className="mt-2">
+                <summary className="cursor-pointer text-sm">Show wording</summary>
+                <p className="my-3 font-mono text-xs text-muted-foreground">
+                  {source.doc_type === "guideline" ? "Guidance" : "Regulation"} · {source.ref} · Issue {source.issue}
+                  {!!source.pages?.length && ` · p. ${source.pages.join(", ")}`}
+                </p>
+                <p className="text-sm leading-relaxed whitespace-pre-line">{source.text}</p>
+              </details>
+            </div>
           ) : (
             <div key={ref} className="mb-2 rounded-xl border bg-card p-4 text-sm">
               <strong className="font-mono">{ref}</strong>

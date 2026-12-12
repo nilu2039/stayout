@@ -113,3 +113,15 @@ export const decisionDetailSchema = decisionSummarySchema.extend({
 
 export type DecisionSummary = z.infer<typeof decisionSummarySchema>;
 export type DecisionPage = z.infer<typeof decisionPageSchema>;
+
+const ruleEntry = z.object({
+  ref: z.string(), section: z.string(), title: z.string().nullable(), part: z.string().nullable(),
+});
+export const rulePageSchema = z.object({
+  total: z.number(), entries: z.array(ruleEntry.extend({ preview: z.string() })),
+});
+export const ruleDetailSchema = ruleEntry.extend({
+  doc_type: z.enum(["regulation", "guideline"]), issue: z.number(), issue_date: z.string().nullable(),
+  pages: z.array(z.number()).nullable(), text: z.string(), decisions: z.array(decisionSummarySchema),
+});
+export const explanationSchema = z.object({ explanation: z.string().min(1) });

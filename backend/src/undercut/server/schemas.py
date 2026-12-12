@@ -150,3 +150,28 @@ class DecisionDetail(DecisionSummary):
     penalty_points: int | None
     articles: list[DecisionArticle]
     similar: list[DecisionSummary]
+
+
+class RuleEntry(BaseModel):
+    ref: str
+    section: str
+    title: str | None
+    part: str | None
+    preview: str
+
+
+class RulePage(BaseModel):
+    total: int
+    entries: list[RuleEntry]
+
+
+class RuleDetail(ArticleText):
+    section: str
+    title: str | None
+    part: str | None
+    issue_date: Date | None
+    decisions: list[DecisionSummary]
+
+
+class Explanation(BaseModel):
+    explanation: str

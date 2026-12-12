@@ -1,5 +1,7 @@
 "use client";
 
+import { rulePath } from "@/lib/rulebook";
+import Link from "next/link";
 import { articleChip, decisionChip, short } from "@/components/chips";
 import { Toggle } from "@/components/cited-decision";
 import { ReplayPlayer } from "@/components/replay-player";
@@ -25,7 +27,10 @@ function Ref({ refId, decisions }: { refId: string; decisions: Decisions }) {
       </Badge>
     );
   }
-  return <Badge className={refId.includes("/") ? decisionChip : articleChip} title={refId}>{short(refId)}</Badge>;
+  if (!refId.includes("/")) return <Badge asChild className={articleChip}>
+    <Link href={rulePath(refId)} prefetch={false}>{refId}</Link>
+  </Badge>;
+  return <Badge className={decisionChip} title={refId}>{short(refId)}</Badge>;
 }
 
 function Refs({ refs, decisions }: { refs: string[]; decisions: Decisions }) {
@@ -42,7 +47,7 @@ function Pieces({ pieces, decisions, plainRefs = false }: {
   plainRefs?: boolean; // an article read as part of the sentence ("under B1.8.5"), not a chip
 }) {
   return pieces.map((p, i) => {
-    if ("ref" in p && plainRefs) return <span key={i} className="font-mono text-[0.88em] text-foreground">{p.ref}</span>;
+    if ("ref" in p && plainRefs) return <Link key={i} href={rulePath(p.ref)} prefetch={false} className="font-mono text-[0.88em]">{p.ref}</Link>;
     if ("ref" in p) return <span key={i} className="mx-0.5 inline-block align-[0.1em]"><Ref refId={p.ref} decisions={decisions} /></span>;
     return p.bold ? <strong key={i} className="font-semibold text-foreground">{p.text}</strong> : p.text;
   });

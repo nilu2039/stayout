@@ -147,3 +147,12 @@ def ruling(decision: Decision) -> str | None:
         return None
     body = decision.full_text[header.end() :].strip()
     return re.split(r"Competitors are reminded|^\*\*", body, maxsplit=1, flags=re.MULTILINE)[0].strip() or None
+
+
+def citing(db: Session, ref: str) -> Sequence[RowMapping]:
+    """Numbered articles include citations to their lettered items, never adjacent numbers."""
+    refs = [ref]
+    if ref[-1].isdigit():
+        refs.extend(ref + letter for letter in "abcdefghijklmnopqrstuvwxyz")
+    query = _summaries.where(Decision.articles_cited.bool_op("&&")(refs))
+    return db.execute(query.order_by(Decision.date.desc().nulls_last(), Decision.ref)).mappings().all()

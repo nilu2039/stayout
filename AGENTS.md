@@ -6,3 +6,10 @@ for Next.js work.
 After every task, update [the roadmap](docs/roadmap.md) and the applicable AGENTS.md with
 current behavior, verification and remaining work. Keep shared guidance in CLAUDE.md in sync.
 Mark implemented and verified items complete. CI/CD handles release on push.
+
+For the [Interactive Rulebook](CLAUDE.md#api-undercutserver-run-with-uv-run-undercut-serve),
+keep the source reference, guidance status and shared explanation limits intact. The local
+archive and generated explanation were checked on 12 December 2026. After restarting the
+API, verify `/health` and `/rulebook?ref=B1.8.5` on the local site. See the roadmap for
+remaining ISC coverage and historical issue matching. Shareable reports are next. All nine sections have verified search examples.
+Original FIA links were verified for all nine issues. Appendix citation indexing remains open.

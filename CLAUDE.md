@@ -230,6 +230,18 @@ CI/CD handles release on push.
     Bump "Last updated" and add a changelog row on every page you touch; add new pages to the
     index table. Verify relative links resolve. FastAPI's `/docs` is generated; `docs/api/` is
     the human-written contract.
+- Interactive Rulebook at `/rulebook` uses `GET /rules` (section, optional substring q, 25 per page)
+  and `GET /rules/detail?ref=` (latest stored source and citing decisions). Lettered clauses may
+  resolve to the parent. Display the returned ref and label DSG/PG as non-binding. Some ISC
+  appendices are absent. Historical issue selection remains open.
+  `POST /rules/explain?ref=` runs only on explicit request. Cache by source, issue and text.
+  Cache misses share the /ask IP limit and daily cap. Keep the original readable during failures.
+  Verified with real Postgres, Redis, a live explanation and production page requests on 12 December.
+  The restarted local API passed health, browse and detail checks for B1.8.5.
+  Rulebook search matches a literal substring of refs, headings or wording in the chosen section.
+  All 27 example links were verified against the local API on 12 December.
+  The nine 2026 FIA source PDFs in `web/lib/rulebook.ts` matched local files byte for byte.
+  Match section and issue before linking to the first PDF page. Appendix citations remain incomplete.
 - `GET /decisions` and `GET /decisions/detail?ref=` power the Decisions Explorer at `/decisions`.
   Server pages prefetch with a request-local QueryClient. HydrationBoundary shares the results with
   `useDecisions` and `useDecision`. Keep their query keys and fetchers together in `web/lib/decision-queries.ts`.

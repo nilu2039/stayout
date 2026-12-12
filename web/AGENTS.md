@@ -22,3 +22,15 @@ Keep the six searchable filters in `components/decision-filters.tsx` consistent 
 [archive behavior](../CLAUDE.md) and [roadmap](../docs/roadmap.md). When changing the filters,
 check keyboard selection, accent-insensitive search, empty results and preservation of report
 filters and keywords. Keep the chevrons square and fixed in size when long labels truncate.
+
+## Interactive Rulebook
+
+Use `lib/rulebook.ts` for links from reports and rulings. Keep issue and page metadata
+visible independently of the on-demand explanation. Production responses were checked for
+search, pagination, regulation and guidance labels, parent fallback and absent sources.
+Continue to label latest issues until historical matching is available.
+Keep three example searches per section in `lib/rulebook.ts`. Check each against `GET /rules`
+and verify that an empty result suggests a shorter phrase or another section. All 27 passed.
+Keep the original FIA PDF link independent of decision counts. Verify each new issue against
+the downloaded file before adding it to `ruleSource`. Checked Appendix B1.1 (page 85), B1.8.5,
+PG.42 and ISC 12.4.1e. Keep appendix coverage explicit until the citation parser supports it.

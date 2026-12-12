@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from undercut import shares
 from undercut.config import get_settings
-from undercut.server.routes import ask, decisions, health, questions, race_positions, replay, search
+from undercut.server.routes import ask, decisions, health, questions, race_positions, replay, rules, search
 
 
 @asynccontextmanager
@@ -34,5 +34,5 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
-for module in (health, search, decisions, ask, questions, race_positions, replay):
+for module in (health, search, decisions, ask, questions, race_positions, replay, rules):
     app.include_router(module.router)

@@ -2,10 +2,10 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { LogoMark } from "@/components/logo-mark";
 
-export function SiteShell({ children, archive = false }: { children: ReactNode; archive?: boolean }) {
+export function SiteShell({ children, archive = false, rulebook = false }: { children: ReactNode; archive?: boolean; rulebook?: boolean }) {
   return (
     <main className="group mx-auto max-w-[760px] px-5 pt-6 pb-12 lg:max-w-[1240px] lg:px-8">
-      <header className="masthead flex items-center justify-between font-mono text-xs tracking-widest text-muted-foreground uppercase">
+      <header className="masthead flex flex-wrap gap-y-2 items-center justify-between font-mono text-xs tracking-widest text-muted-foreground uppercase">
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full load clears the asked answer */}
         <a
           href="/"
@@ -16,11 +16,12 @@ export function SiteShell({ children, archive = false }: { children: ReactNode; 
             Under<span className="text-primary">cut</span>
           </span>
         </a>
-        <span className="flex items-center gap-5">
+        <span className="flex items-center gap-3 sm:gap-5">
+          {!rulebook && <Link href="/rulebook" className="font-semibold text-foreground no-underline hover:text-link">Rulebook</Link>}
           {!archive && <Link href="/decisions" className="font-semibold text-foreground no-underline hover:text-link">Decisions</Link>}
           <a href="#how" className="hidden text-muted-foreground no-underline hover:text-foreground sm:group-has-data-landing:block">How it works</a>
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- start a fresh question */}
-          <a href="/#q" className={`${archive ? "block" : "hidden group-has-data-report:block"} rounded-lg bg-primary px-3 py-2 font-display text-base font-bold tracking-normal text-white uppercase italic no-underline hover:bg-link`}>+ <span className="max-sm:hidden">New </span>question</a>
+          <a href="/#q" className={`${archive || rulebook ? "block" : "hidden group-has-data-report:block"} rounded-lg bg-primary px-3 py-2 font-display text-base font-bold tracking-normal text-white uppercase italic no-underline hover:bg-link`}>+ <span className="max-sm:hidden">New </span>question</a>
           <span className="season flex items-center gap-2 max-md:hidden">
             <span className="size-2 animate-pulse rounded-full bg-[var(--green)]" aria-hidden />
             2026 season
