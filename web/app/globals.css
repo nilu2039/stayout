@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
-/* Paper and ink for reading, dark instruments for tracks and telemetry. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Reading surfaces follow the header switch. Instruments keep their own palette. */
 :root {
   color-scheme: light;
   --bg: #f6f5f0;
@@ -13,6 +15,9 @@
   --line: #d2d2cc;
   --line-soft: #e3e3dd;
   --primary: #e62d1c;
+  --action-hover: #ba2719;
+  --headline: var(--primary);
+  --button: var(--fg);
   --on-primary: #fff;
   --accent: #ba2719;
   --accent-tint: #ffebe6;
@@ -21,7 +26,26 @@
   --danger: #b81e12;
 }
 
-.circuit, .incident-player, .replay, .race-chart {
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0c0e12;
+  --card: #191d24;
+  --chip: #2b323e;
+  --subtle: #222831;
+  --fg: #f5f6f8;
+  --muted: #bec5cf;
+  --faint: #a1aab7;
+  --line: #414955;
+  --line-soft: #2e3540;
+  --headline: #ff5748;
+  --accent: #ff8375;
+  --accent-tint: #402323;
+  --button: #394352;
+  --green: #2bd97c;
+  --danger: #ff9287;
+}
+
+:root[data-theme="dark"] .circuit, .incident-player, .replay, .race-chart {
   color-scheme: dark;
   --bg: #101319;
   --fg: #fff;
@@ -44,6 +68,9 @@
   --color-card-foreground: var(--fg);
   --color-popover: var(--card);
   --color-popover-foreground: var(--fg);
+  --color-headline: var(--headline);
+  --color-button: var(--button);
+  --color-action-hover: var(--action-hover);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--on-primary);
   --color-secondary: var(--subtle);
@@ -168,13 +195,13 @@
 .map-button {
   display: grid; place-items: center; width: 36px; height: 36px;
   font: 600 13px var(--font-jetbrains), monospace; color: var(--fg);
-  border: 1px solid #353c46; border-radius: 50%; background: var(--subtle);
+  border: 1px solid var(--line); border-radius: 8px; background: var(--subtle);
   cursor: pointer; transition: background-color .18s, border-color .18s;
 }
 .map-button:hover, .map-button[aria-pressed=true] { background: var(--chip); border-color: var(--muted); }
 .turn-pin {
   position: absolute; transform: translate(-50%, -100%); margin-top: -12px;
-  padding: 4px 9px; background: var(--flag); color: var(--bg); border-radius: 6px;
+  padding: 4px 9px; background: var(--flag); color: #101319; border-radius: 6px;
   font: bold 13px var(--font-jetbrains), monospace; text-decoration: none;
   box-shadow: 0 0 20px #ffd21f45;
 }
@@ -183,14 +210,14 @@
   border: 6px solid transparent; border-top: 10px solid var(--flag);
 }
 .turn-pin:hover { background: white; }
-#incident:target, #incident:focus { outline: 1px solid var(--flag); outline-offset: -2px; }
+#incident:target, #incident:focus { outline: 2px solid var(--race-label); outline-offset: -2px; }
 @media (max-width: 480px) {
   .turn-pin { font-size: 11px; padding: 2px 6px; margin-top: -6px; }
 }
 
 main .masthead {
   padding-bottom: 22px;
-  border-bottom: 1px solid #bfbfb9;
+  border-bottom: 1px solid var(--line);
 }
 main .masthead > a { font-size: 30px; letter-spacing: -.02em; }
 main .season {
@@ -212,7 +239,7 @@ main .season {
 }
 [data-landing] h1 + p { max-width: 29rem; margin-top: 22px; text-wrap: pretty; }
 .question-box {
-  padding: 18px 20px; border-color: #c9cac5; background: white;
+  padding: 18px 20px; border-color: var(--line); background: var(--card);
   box-shadow: 0 3px 0 #15151509, 0 10px 26px #29271e08;
 }
 .question-box:focus-within {
@@ -225,16 +252,24 @@ main .season {
   min-width: 104px; border-radius: 8px; box-shadow: none; cursor: pointer;
 }
 .question-box button:disabled { opacity: 1; background: #53565b; }
-.topics button { cursor: pointer; color: #393c40; font-size: 13px; }
-.topics button:hover { background: #fff; color: var(--accent); }
+.topics button { cursor: pointer; color: var(--muted); font-size: 13px; }
+.topics button:hover { background: var(--card); color: var(--accent); }
 .circuit {
+  --race-label: #765000;
+  --mesh: #536782;
+  --track-shadow: .22;
+  background: var(--card);
   border-radius: 20px;
+  box-shadow: 0 0 0 1px var(--line), 0 20px 36px -20px #15191e24;
+}
+:root[data-theme="dark"] .circuit {
+  --race-label: var(--flag);
+  --mesh: #95afd7;
+  --track-shadow: .65;
   box-shadow: 0 20px 36px -20px #15191e60;
 }
 .circuit h2 { letter-spacing: -.02em; }
-.circuit #incident { background: #1c2027; }
-.circuit .map-button { border-radius: 8px; cursor: pointer; }
-.circuit .map-button:hover, .circuit .map-button[aria-pressed=true] { background: #333b47; }
+:root[data-theme="dark"] .circuit #incident { background: var(--card); }
 .guide { margin-top: 72px; scroll-margin-top: 32px; }
 .guide h2 {
   display: flex; gap: 18px; align-items: center; letter-spacing: -.025em;
@@ -265,15 +300,26 @@ main .season {
   .guide summary span:first-child { grid-column: 1 / -1; }
 }
 
+/* Give the links a separate row when they cannot fit beside the wordmark. */
+@media (width < 480px) {
+  main:has([data-report]) .masthead { --nav-width: 100%; --toggle-position: absolute; }
+}
+@media (width < 370px) {
+  main .masthead { --nav-width: 100%; --toggle-position: absolute; }
+}
+main .masthead { position: relative; }
+main .masthead > span { width: var(--nav-width, auto); justify-content: space-between; }
+main .masthead button { position: var(--toggle-position, static); top: 0; right: 0; }
+
 /* Question report */
 [data-report] { overflow-wrap: anywhere; }
 [data-report] .race-label { margin: 0; }
 [data-report] #question-editor { max-width: 46rem; margin-bottom: 36px; }
 .edit-question {
   display: flex; align-items: center; gap: 8px; padding: 8px 12px; cursor: pointer;
-  border: 1px solid #c5c6c1; border-radius: 8px; font-size: 13px; font-weight: 500;
+  border: 1px solid var(--line); border-radius: 8px; font-size: 13px; font-weight: 500;
 }
-.edit-question:hover, .edit-question[aria-expanded=true] { background: white; color: var(--accent); }
+.edit-question:hover, .edit-question[aria-expanded=true] { background: var(--card); color: var(--accent); }
 .report-title {
   max-width: 39ch; margin: 20px 0 32px; text-wrap: balance; text-transform: uppercase;
   font: italic 800 clamp(2.5rem, 5.2vw, 4.75rem)/.98 var(--font-barlow), sans-serif;
@@ -319,7 +365,7 @@ main .season {
 .incident-player .replay { padding: 0; }
 
 .replay .controls button { min-width: 70px; background: var(--primary); border: 0; color: white; cursor: pointer; }
-.replay .controls button:hover { background: var(--accent); }
+.replay .controls button:hover { background: var(--action-hover); }
 .replay-notes { color: var(--muted); margin-top: 14px; font-size: 12px; }
 .replay-notes summary, .race-chart summary { cursor: pointer; }
 .replay-notes p { margin-top: 6px; }

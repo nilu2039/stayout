@@ -88,8 +88,8 @@ export function TrackCanvas() {
           <defs>
             <path id="lap" d={route}/>
             <pattern id="mesh" width="45" height="45" patternUnits="userSpaceOnUse" patternTransform={`scale(1 ${flat ? 1 : 0.69}) rotate(${angle})`}>
-              <path d="M45 0H0V45" fill="none" stroke="#95afd7" strokeOpacity=".32"/>
-              <circle r="2" fill="#95afd7" opacity=".45"/>
+              <path d="M45 0H0V45" fill="none" stroke="var(--mesh)" strokeOpacity=".32"/>
+              <circle r="2" fill="var(--mesh)" opacity=".45"/>
             </pattern>
             <linearGradient id="edge" x2="0.4" y2="1">
               <stop stopColor="#fff"/><stop offset=".45" stopColor="#8b97ad"/><stop offset="1" stopColor="#e8f1ff"/>
@@ -98,7 +98,7 @@ export function TrackCanvas() {
           <rect width="620" height="414" fill="url(#mesh)" className="circuit-grid"/>
           <g fill="none" strokeLinejoin="round">
             {!flat && <>
-              <use href="#lap" y="19" stroke="#000" strokeWidth="32" opacity=".65" style={{filter:"blur(8px)"}}/>
+              <use href="#lap" y="19" stroke="#000" strokeWidth="32" opacity="var(--track-shadow)" style={{filter:"blur(8px)"}}/>
               <use href="#lap" y="13" stroke="#ff4c39" strokeWidth="24"/>
               <use href="#lap" y="11" stroke="#691e22" strokeWidth="25"/>
               <use href="#lap" y="7" stroke="#bf3027" strokeWidth="25"/>

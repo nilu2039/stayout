@@ -22,10 +22,10 @@ All 139 backend and 19 web tests passed. The recorded demo still needs refreshin
 - `backend/` — all Python work (uv project, Python 3.12 pinned). Package in `backend/src/undercut/`.
 - `web/` — Next.js 16 front end (TypeScript, App Router). Tailwind v4 (via `@tailwindcss/turbopack`) +
   shadcn/ui (`components/ui/`, `components.json`), themed in `app/globals.css` by mapping shadcn's token
-  names onto our colours (`@theme inline`); chart and replay styles stay plain CSS there. Look: a dark-only
-  "race control at night" timing screen (the comment at the top of `globals.css`): Barlow Condensed italic
-  for display, JetBrains Mono for labels, refs and numbers, Inter for reading; signal red for the action,
-  flag yellow for race control, a kerb stripe (`.kerb`), start lights while waiting. Generic motorsport
+  names onto our colours (`@theme inline`); chart and replay styles stay plain CSS there. The site follows
+  the device theme until the header toggle saves light or dark in `stayout-theme`. The Silverstone demo follows
+  the theme. Replays and race charts stay dark. Use Barlow Condensed italic for display, JetBrains Mono for labels, refs and
+  numbers, Inter for reading, signal red for actions and flag yellow for race control. Generic motorsport
   language only, no F1 marks. `web/DESIGN.md` is the design guide (colours, type, answer layout rules);
   keep it in step with `globals.css` and the components.
   Data: Axios client in `lib/api.ts` (calls the API straight from the browser, not through a Next proxy,

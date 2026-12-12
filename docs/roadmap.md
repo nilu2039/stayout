@@ -6,6 +6,15 @@ Created 12 December 2026 · Proposed priorities
 
 After each task, update the relevant items here and the applicable agent guide. Check off work once implemented and verified. CI/CD handles release on push. Link an issue or PR when available. Revisit impact and effort estimates as usage and feedback grow.
 
+## Appearance
+
+- [x] Added light and dark themes on 12 December 2026. The header remembers a manual choice and
+  otherwise follows the device. Verified in Chromium at 320, 390 and 1280px on the home page,
+  a simulated report, Decisions Explorer, a ruling and Rulebook B1.8.5.
+- [x] The entire Silverstone demo follows the theme. Checked both palettes at 375px and 1280px
+  in Chromium, including preservation of playback and view state on theme changes.
+- [ ] Check the theme switch and narrow header in Safari and Firefox.
+
 ## Phase 1 — Make the data discoverable
 
 ### Decisions Explorer · Very high impact · Medium effort

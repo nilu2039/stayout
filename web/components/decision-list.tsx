@@ -12,7 +12,7 @@ export function DecisionList({ decisions }: { decisions: DecisionSummary[] }) {
         {decisions.map(d => (
           <li key={d.ref}>
             <Link href={decisionPath(d.ref)} prefetch={false}
-              className="decision-row group/row text-sm text-foreground no-underline transition-colors hover:bg-[#faf9f5] focus-visible:-outline-offset-2">
+              className="decision-row group/row text-sm text-foreground no-underline transition-colors hover:bg-muted focus-visible:-outline-offset-2">
               <span className="grid gap-1 max-lg:col-span-full max-lg:flex max-lg:flex-wrap max-lg:items-center max-lg:gap-x-2">
                 <strong>{d.event.replace("Grand Prix", "GP")}</strong>
                 <span className="font-mono text-xs text-faint">{d.session && `${d.session} · `}Doc {d.doc_number}</span>

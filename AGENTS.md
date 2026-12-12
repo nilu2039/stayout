@@ -12,6 +12,10 @@ After every task, update [the roadmap](docs/roadmap.md) and the applicable AGENT
 current behavior, verification and remaining work. Keep shared guidance in CLAUDE.md in sync.
 Mark implemented and verified items complete. CI/CD handles release on push.
 
+StayOut follows the device theme until the reader selects light or dark. The Silverstone
+demo follows both themes. Switching and persistence passed in Chromium on 12 December 2026. See [web guidance](web/AGENTS.md)
+for the palette and remaining browser checks.
+
 For the [Interactive Rulebook](CLAUDE.md#api-undercutserver-run-with-uv-run-undercut-serve),
 keep the source reference, guidance status and shared explanation limits intact. The local
 archive and generated explanation were checked on 12 December 2026. After restarting the

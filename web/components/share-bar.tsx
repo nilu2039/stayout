@@ -23,7 +23,7 @@ export function ShareBar({ question, id }: { question: string; id: string | null
       <Button type="button" variant="outline" size="sm" className="cursor-pointer rounded-lg text-sm" onClick={copy}>
         {copied ? "Link copied" : "Copy link"}
       </Button>
-      <Button asChild size="sm" className="cursor-pointer rounded-lg bg-foreground text-sm hover:bg-link">
+      <Button asChild size="sm" className="cursor-pointer rounded-lg bg-button text-sm hover:bg-action-hover">
         <a
           href={post}
           target="_blank"

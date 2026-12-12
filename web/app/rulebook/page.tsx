@@ -55,7 +55,7 @@ async function Rulebook({ searchParams }: PageProps<"/rulebook">) {
                 {code === "A" ? "Binding rules" : "Non-binding guidance"}
               </h2>}
               <Link href={sectionPath(code)} aria-current={code === section ? "page" : undefined}
-                className="flex items-baseline gap-2 rounded-lg px-2 py-2.5 text-sm font-semibold text-foreground no-underline hover:bg-card aria-[current=page]:bg-foreground aria-[current=page]:text-white">
+                className="flex items-baseline gap-2 rounded-lg px-2 py-2.5 text-sm font-semibold text-foreground no-underline hover:bg-card aria-[current=page]:bg-button aria-[current=page]:text-white">
                 <span className="w-8 shrink-0 font-mono text-xs">{code}</span>{name}
               </Link>
             </div>
@@ -70,7 +70,7 @@ async function Rulebook({ searchParams }: PageProps<"/rulebook">) {
             <input type="hidden" name="section" value={section} />
             <input type="search" name="q" defaultValue={q} maxLength={120} aria-label={`Find an article or search ${name}`} aria-describedby="search-help"
               placeholder={`e.g. ${examples[0]} or ${examples[1].toLowerCase()}`} className="min-w-0 flex-1 rounded-lg border bg-card px-3 py-3" />
-            <button className="cursor-pointer rounded-lg bg-primary px-4 font-semibold text-white hover:bg-link">Search</button>
+            <button className="cursor-pointer rounded-lg bg-primary px-4 font-semibold text-white hover:bg-action-hover">Search</button>
           </form>
           <div className="mt-3 mb-6 flex flex-wrap items-center gap-2 text-sm">
             <span className="text-muted-foreground">Try</span>

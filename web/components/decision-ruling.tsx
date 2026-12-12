@@ -16,13 +16,13 @@ export function DecisionRuling({ decisionRef }: { decisionRef: string }) {
   return (
     <>
       <p className="race-label flex flex-wrap">{d.ref.split("/")[0]} · {d.event} · Doc {d.doc_number}</p>
-      <h1 className="report-title">{d.driver && <span className="block text-primary">{d.driver}</span>}{incident(d.title)}</h1>
+      <h1 className="report-title">{d.driver && <span className="block text-headline">{d.driver}</span>}{incident(d.title)}</h1>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-y py-4 text-sm font-medium">
         {d.date && <time dateTime={d.date}>{new Date(d.date).toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" })}</time>}
         {d.session && <Link href={archivePath({ session: [d.session], event: [d.event] })}>{d.session}</Link>}
         {d.team && <Link href={archivePath({ team: [d.team] })}>{d.team}</Link>}
         {d.offence_type && <Link href={archivePath({ offence: [d.offence_type] })}>{label(d.offence_type)}</Link>}
-        <a className="rounded-lg bg-foreground px-4 py-2 font-semibold text-white hover:bg-link sm:ml-auto"
+        <a className="rounded-lg bg-button px-4 py-2 font-semibold text-white hover:bg-action-hover sm:ml-auto"
           href={d.url} target="_blank" rel="noreferrer">FIA document (PDF) ↗</a>
       </div>
       <div className="report-body">

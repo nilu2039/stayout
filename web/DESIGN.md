@@ -5,14 +5,15 @@ explains them. Change both together.
 
 ## Idea
 
-**A race poster and a timing screen.** The landing page and question reports share a warm paper
-background, black italic headlines, red accents and a checkerboard motif. The circuit, incident replays
-and race charts use dark surfaces so car colours and telemetry are easy to follow. The white question
-box has a graphite submit button that turns red when the question is valid.
+**A race poster and a timing screen.** Reading surfaces follow the device theme until the reader
+chooses light or dark in the header. Light mode uses warm paper and black italic headlines.
+Dark mode uses a charcoal canvas (`#0c0e12`), raised cards (`#191d24`), off-white type
+(`#f5f6f8`), red display text (`#ff5748`) and brighter links (`#ff8375`). Keep white
+button labels on darker fills in both modes. The question button turns red when valid.
 
 Generic motorsport visuals only. **No F1 or FIA marks, logos, team liveries or the F1 typeface.**
 
-## Colour
+## Light palette and shared colours
 
 | Token | Value | Used for |
 |---|---|---|
@@ -29,7 +30,11 @@ Generic motorsport visuals only. **No F1 or FIA marks, logos, team liveries or t
 | `--danger` | `#b81e12` | error messages |
 | `--series-1..3` | `#38c6ff` `#ff8a1f` `#c77dff` | cars in replays and charts |
 
-The dark panels override the paper palette locally with a `#101319` canvas, white text,
+The Silverstone demo switches canvas, grid, shadow, controls and incident panel with the site.
+Keep the asphalt, kerbs, cars and yellow turn marker consistent. In light mode, use dark ochre
+for the race control label on the warm panel.
+
+Replays and race charts override both palettes locally with a `#101319` canvas, white text,
 `#b8bfc9` supporting text and `#2bd97c` throttle bars.
 
 ## Type

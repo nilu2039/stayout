@@ -21,7 +21,7 @@ export function ArchiveLink({ href, scroll = true, ...props }: ComponentProps<ty
 export function ExplorerTitle() {
   return (
     <h1 className="font-display text-[clamp(2.6rem,7vw,5rem)] leading-[.92] font-extrabold tracking-tight uppercase italic">
-      Decisions <span className="text-primary">Explorer</span>
+      Decisions <span className="text-headline">Explorer</span>
     </h1>
   );
 }
@@ -102,7 +102,7 @@ export function DecisionFilters({ choices, filters }: { choices: DecisionPage["c
         <div className="flex w-full rounded-xl border bg-card p-1 shadow-xs lg:w-96">
           <input ref={keywords} key={filters.q?.[0] ?? ""} type="search" name="q" defaultValue={filters.q?.[0]} maxLength={120}
             placeholder="Search rulings and reasons" aria-label="Keywords" className="min-w-0 flex-1 rounded-lg px-3 text-sm" />
-          <button className="cursor-pointer rounded-lg bg-foreground px-5 py-2 font-display text-lg font-bold text-white uppercase italic hover:bg-link">Search</button>
+          <button className="cursor-pointer rounded-lg bg-button px-5 py-2 font-display text-lg font-bold text-white uppercase italic hover:bg-action-hover">Search</button>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">

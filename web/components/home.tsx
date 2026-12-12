@@ -26,7 +26,7 @@ const intro = (
   <>
     <p className="race-label flex">Formula 1 · Stewards’ decisions</p>
     <h1 className="font-display font-extrabold uppercase italic">
-      Was that a <span className="block text-primary">penalty?</span>
+      Was that a <span className="block text-headline">penalty?</span>
     </h1>
     <p className="mt-6 max-w-[34rem] text-lg text-muted-foreground">
       Find similar incidents, compare penalties and check the original FIA rulings.

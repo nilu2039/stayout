@@ -25,6 +25,14 @@ lint and production build on 12 December 2026.
 The built header and all 19 web tests passed on 12 December 2026. The domain move
 and demo refresh remain in the [roadmap](../docs/roadmap.md).
 
+## Themes
+
+Keep `next-themes` and Tailwind's dark variant on the same HTML `data-theme` attribute.
+The Silverstone card follows the site theme. Keep replay telemetry dark. Verified both card
+palettes, pause and top-down state across switches and the T6 link at mobile or desktop sizes. On 12 December 2026,
+Chromium passed device changes, keyboard switching, reload and narrow layouts down to 320px.
+The production build, lint, TypeScript and 19 tests passed. Safari and Firefox remain unchecked.
+
 ## Decisions Explorer
 
 Keep the six searchable filters in `components/decision-filters.tsx` consistent with the
