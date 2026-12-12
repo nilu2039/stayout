@@ -1,69 +1,56 @@
 <div align="center">
 
+<img src="web/app/icon.svg" width="64" alt="">
+
 # StayOut
 
-### Was that a penalty?
+**Was that a penalty?**
 
-**Ask about any on-track incident. Get the stewards' precedents, the penalties handed out and whether
-they were consistent, each one cited to its FIA document and regulation article.**
+Find similar Formula 1 incidents, compare penalties and check the original FIA rulings.
 
-**[Try it at undercut.nilanjan.xyz →](https://undercut.nilanjan.xyz)**
+**[Ask a question at stayout.fyi](https://stayout.fyi)** · [Run locally](#run-it-yourself) · [API reference](docs/api/README.md)
 
-![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
-![Postgres + pgvector](https://img.shields.io/badge/Postgres-pgvector-4169E1?logo=postgresql&logoColor=white)
-![Redis](https://img.shields.io/badge/Redis-DC382D?logo=redis&logoColor=white)
-![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
-![pyright strict](https://img.shields.io/badge/pyright-strict-2C6BED)
-![Season](https://img.shields.io/badge/season-2026-ef3b2d)
+[![StayOut demo showing Hadjar’s Las Vegas ruling, replay, Safety Car rule and related decisions](docs/media/intro.gif)](docs/media/intro.mp4)
 
-<img src="docs/media/intro.gif" alt="Asking StayOut what Hadjar got in Las Vegas: the answer cites the decision and article B5.13.2, with a replay of the incident" width="800">
-
-<sub>Full-quality video: <a href="docs/media/intro.mp4">docs/media/intro.mp4</a></sub>
+[Full-resolution video](docs/media/intro.mp4) · [Screenshots](#follow-a-decision) · Local build, 18 seconds
 
 </div>
 
----
+## Follow a decision
 
-## What it does
+*Why was Hadjar penalised behind the Safety Car in Las Vegas?*
 
-Motorsport fans argue about penalties every race weekend: *"he got 5 seconds for that, but last month
-someone got nothing?"* The answers are all public, spread across hundreds of FIA PDFs. StayOut reads
-them so you don't have to.
+The stewards found that Isack Hadjar slowed more than necessary to create a gap for a pit stop.
+They added **10 seconds** to his race time. [Las Vegas decision 64](https://www.fia.com/system/files/decision-document/2026_las_vegas_grand_prix_-_infringement_-_car_6_-_driving_unnecessarily_slowly.pdf)
+gives their reasoning and cites Article B5.13.2.
 
-- **Finds precedents.** Ask in plain English ("What did drivers get for causing a collision at the
-  start?") and get every matching stewards' decision of the season, not just the top few search hits.
-- **Checks consistency.** Compares penalties for the same offence across drivers and events, and says
-  where they differ.
-- **Cites everything.** Every claim links to the FIA decision PDF (`2026/Las Vegas Grand Prix/64`) and
-  the regulation article it was decided under (`B5.13.2`). Penalty and Driving Standards Guidelines are
-  cited too, marked as guidance, not rules.
-- **Shows the incident.** Where timing data exists, the cited decision opens with a replay: both cars on
-  a track map, speed, gear, throttle and brake from 10 s before to 6 s after race control noted it,
-  plus the lap-by-lap race positions.
-- **Says when it doesn't know.** Seasons and events that aren't loaded are refused, not invented.
+![StayOut’s cited explanation alongside Hadjar and Russell’s positions, speeds and telemetry](docs/media/answer-text.png)
 
-<table>
-<tr>
-<td width="50%"><img src="docs/media/landing.png" alt="Landing page: Was that a penalty? with the question box, example questions and a live track map"></td>
-<td width="50%"><img src="docs/media/answer-text.png" alt="An answer with inline citations to the decision and article, the sources list and share buttons"></td>
-</tr>
-<tr>
-<td align="center"><sub>Ask the stewards</sub></td>
-<td align="center"><sub>A cited answer, with its sources and a share link</sub></td>
-</tr>
-</table>
+- **Compare penalties.** Try “What penalties were given for driving unnecessarily slowly in 2026?”
+  Open the [report totals](docs/media/answer.png) to see the matching decisions, including cases the answer skips.
+- **Browse the archive.** In Decisions Explorer, search the stewards’ reasons or filter by driver, team,
+  event, session, offence and penalty. Each ruling has a permanent link, the FIA PDF and similar incidents.
+- **Check the rule.** Open an article to read its wording, jump to the page in the FIA PDF or request
+  a plain-English explanation. The Rulebook labels guidance separately and shows the latest archived
+  issue. The wording in force on race day may differ.
 
-<img src="docs/media/answer.png" alt="Stewards' verdict opening with the incident replay: track map with both cars, speed trace and telemetry table">
+| Decisions Explorer | Interactive Rulebook |
+| --- | --- |
+| [![Three Las Vegas decisions matching Isack Hadjar in light mode](docs/media/decisions.png)](docs/media/decisions.png) | [![Article B5.13.2 in dark mode with its issue, pages and FIA wording](docs/media/rulebook.png)](docs/media/rulebook.png) |
 
-## What's inside
+The [home page](docs/media/landing.png) follows your device theme and remembers a manual choice.
+Sharing a question saves its text. Opening the link runs the question again, so the answer can change.
+Questions go to OpenAI and are recorded for analytics. Leave out personal information.
 
-| | |
-|---|---|
-| **523** stewards' decisions | every 2026 decision across **22** events, from fia.com |
-| **3,944** regulation chunks | 2026 Regulations Sections A–F, article by article, plus the Penalty and Driving Standards Guidelines |
-| **186** incident replays | positions and car data from OpenF1, matched to decisions via race control messages |
-| **22** races of lap charts | lap-by-lap positions from Jolpica |
+## 2026 archive
+
+The local archive used for the demo on 12 December 2026 contains **542 decisions across 23 events**.
+
+| Source | Coverage |
+| --- | --- |
+| FIA | 4,438 excerpts from Sections A–F, the International Sporting Code and two sets of guidelines. ISC appendix coverage is incomplete. |
+| OpenF1 | 195 incident replays with positions, speed, gear, throttle and brake |
+| Jolpica | Lap-by-lap positions for 23 races |
 
 ## How it works
 
@@ -87,7 +74,7 @@ flowchart LR
     end
 ```
 
-1. **Parsing, by hand.** Regulation PDFs are read as positioned text spans, not Markdown: article IDs are
+1. **PDF parsing.** The parser reads positioned text spans. Article IDs are
    bold spans at a fixed x-position, changes since the last issue are pink, deleted wording is pink with a
    strikethrough. Decisions are split into header fields (driver, car, session, time) and body (fact,
    decision, reasons). The Penalty Guidelines table becomes one chunk per offence row. See
@@ -97,14 +84,14 @@ flowchart LR
 3. **Scope, then search.** A question is first mapped to offence types, events and drivers, so
    "all track-limits penalties" pulls *every* matching decision from SQL rather than the 12 most similar.
    Hybrid search (Postgres full-text + pgvector, reciprocal rank fusion) adds the rule text and close cases.
-4. **Answer with receipts.** The model answers with inline `[ref]` citations. Any ref that wasn't in the
+4. **Citation checks.** The model answers with inline `[ref]` citations. Any ref that wasn't in the
    context it was given is dropped and logged, so a citation always points at a real document.
 5. **Replays.** Race control's "INCIDENT INVOLVING CARS … NOTED" and "TRACK LIMITS" messages are matched
    to decisions by session, car, time and turn, and the seconds around them are stored for the player.
 
-## Evaluated, not vibes
+## Evaluation
 
-Everything is scored against a hand-checked golden set of 41 questions (`backend/evals/golden-set.jsonl`).
+Search and answer scores cover the first 40 of the [41 hand-checked questions](backend/evals/golden-set.jsonl).
 
 | What | Score |
 |---|---|
@@ -129,8 +116,9 @@ uv sync
 uv run alembic upgrade head
 ```
 
-Load the data (regulation and guideline PDFs go in `backend/data/raw/regulations/<season>/` and
-`backend/data/raw/guidelines/`; they aren't committed):
+Place the FIA PDFs in `backend/data/raw/` under `regulations/2026/`, `guidelines/` and `isc/`.
+These files are untracked. From `backend/`, load the archive with the commands below.
+Embedding and extraction use paid OpenAI calls.
 
 ```bash
 uv run undercut scrape --season 2026     # stewards' decisions from fia.com (polite: ~1 s between requests)
@@ -147,7 +135,12 @@ Ask from the terminal, or start the API and the site:
 ```bash
 uv run undercut ask "Were track limits penalties consistent this season?"
 uv run undercut serve                    # API on :8000
-cd ../web && npm install && npm run dev  # site on :3000
+```
+
+In a second terminal, start the site from the repository root.
+
+```bash
+cd web && npm install && npm run dev     # site on :3000
 ```
 
 <details>
@@ -158,6 +151,7 @@ cd ../web && npm install && npm run dev  # site on :3000
 | `scrape` | Download stewards' decision PDFs for a season (skips ones already in the manifest) |
 | `ingest-regs` | Parse regulation and guideline PDFs into chunks and change records |
 | `ingest-decisions` | Load downloaded decisions into the database (safe to re-run) |
+| `refresh-citations --dry-run` | Preview citation corrections from local PDFs. Omit the flag to apply them while preserving labels, embeddings and replays. |
 | `fetch-laps` | Store lap-by-lap race positions from Jolpica |
 | `fetch-replays` | Store OpenF1 incident replays for decisions that have none |
 | `embed` | Embed chunks and decisions that have no embedding yet |
@@ -194,18 +188,24 @@ both are fixed at build time, so redeploy after changing them:
 
 | Variable | Value |
 |---|---|
-| `NEXT_PUBLIC_API_URL` | The API's URL, e.g. `https://undercut-api.nilanjan.xyz` |
-| `NEXT_PUBLIC_SITE_URL` | The site's own URL, used for link previews, e.g. `https://undercut.nilanjan.xyz` |
+| `NEXT_PUBLIC_API_URL` | The API's URL, e.g. `https://api.stayout.fyi` |
+| `NEXT_PUBLIC_SITE_URL` | The site's own URL, used for link previews, e.g. `https://stayout.fyi` |
 
 Pushes that don't touch `web/` skip the Vercel build ([`web/vercel.json`](web/vercel.json)).
 
 ## API
+
+The table covers the local build. The public API did not yet serve the Decisions and Rulebook routes on 12 December 2026.
 
 | Endpoint | |
 |---|---|
 | `GET /health` | Database and Redis status |
 | `GET /decisions` | [Browse and filter rulings](docs/api/decisions/list-decisions.md) without a model call |
 | `GET /decisions/detail?ref=` | [Ruling, reasons, FIA PDF, articles and similar incidents](docs/api/decisions/get-decision.md) |
+| `GET /rules` | [Browse or search a section](docs/api/rules/list-rules.md) |
+| `GET /rules/detail?ref=` | [Article wording, issue and citing decisions](docs/api/rules/get-rule.md) |
+| `POST /rules/explain` | [Explain an excerpt](docs/api/rules/explain-rule.md) using the same rate limit and daily budget as `/ask` |
+| `GET /questions/{id}` | [Look up a shared question](docs/api/questions/get-shared-question.md) |
 | `GET /search?q=&k=&mode=` | Keyword, vector or hybrid search hits |
 | `POST /ask` | Cited answer (cached for a day, 30 new questions per IP per hour, daily spend cap) |
 | `GET /replay?ref=` | Incident replay for a decision |

@@ -102,7 +102,11 @@ archived wording. ISC appendices remain incomplete and incident-date matching be
 - [x] Rename the public project to StayOut across the web app, share previews, API title, CLI help and documentation.
   Verified the built wordmark, OpenAPI title and CLI help on 12 December 2026. All 19 web tests and 139 backend tests passed, along with lint, TypeScript and the production build.
 - [x] Replace the arrow with the StayOut racing S with two red checks in the header, share card, favicon and Apple icon. Checked the 16 px rendering, share card, lint and production build.
-- [ ] Finish the domain move to `stayout.fyi`. Set both public URLs in Vercel, redeploy, verify the new domain and redirect the old one. Refresh the recorded demo.
+- [x] Verified public DNS, HTTPS and the www redirect for `stayout.fyi` on 12 December 2026. The deployed share image and browser API URLs use the new domains. API health and CORS passed.
+- [x] Rechecked local DNS and ordinary HTTPS for `stayout.fyi` on 12 December 2026. Both passed.
+- [ ] Redirect `undercut.nilanjan.xyz` to `stayout.fyi` with a 308.
+- [x] Refreshed the [README](../README.md) and local Las Vegas walkthrough. Checked five screenshots, decoded both demo formats and verified archive counts and links.
+- [ ] Verify Decisions Explorer and Rulebook after the API release. On 12 December the public API returned 404 for `/decisions` and `/rules/detail?ref=B5.13.2`. Both worked locally.
 - [ ] **Incremental ingestion** — Preserve labels, embeddings and replays for unchanged decisions. Reprocess new and revised documents before scheduling automatic updates.
 - [ ] **Streaming answers** — Show progress for uncached questions and verify citations before marking an answer complete.
 - [ ] **Answer verification** — Check numerical claims, including “only” and “all” claims about subsets, against database results.

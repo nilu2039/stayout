@@ -22,8 +22,8 @@ Keep StayOut as one word with Out in red in the header and share preview.
 Keep the SVG paths for the S and both red checks identical in `components/logo-mark.tsx` and `app/icon.svg`.
 Regenerate the ICO and Apple icon together. Checked the small icon, rendered share card,
 lint and production build on 12 December 2026.
-The built header and all 19 web tests passed on 12 December 2026. The domain move
-and demo refresh remain in the [roadmap](../docs/roadmap.md).
+The built header and all 19 web tests passed on 12 December 2026. The README demo now shows both themes,
+the replay and B5.13.2 from the local build. See the [roadmap](../docs/roadmap.md) for pending production checks.
 
 ## Themes
 

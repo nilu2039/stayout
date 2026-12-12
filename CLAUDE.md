@@ -16,7 +16,9 @@ CI/CD handles release on push.
   (trademarks); fine in descriptions.
 The built StayOut wordmark, OpenAPI title and CLI help were verified on 12 December 2026.
 The StayOut racing S with two red checks is shared by the header, link previews and app icons. See `web/DESIGN.md` for export sizes and verification.
-All 139 backend and 19 web tests passed. The recorded demo still needs refreshing.
+All 139 backend and 19 web tests passed. The README uses the shared icon and a local Las Vegas demo.
+Checked the GIF, MP4 and five screenshots on 12 December 2026. Public API checks returned 404
+for Decisions and Rulebook. Verify both after the backend release.
 
 ## Layout
 - `backend/` — all Python work (uv project, Python 3.12 pinned). Package in `backend/src/undercut/`.
@@ -60,11 +62,12 @@ All 139 backend and 19 web tests passed. The recorded demo still needs refreshin
   (`shares.ensure_table`). A change to that table needs a hand-run ALTER on the server.
   The StayOut site is moving to `stayout.fyi` (Cloudflare DNS only, front end on Vercel). On 12 December
   the server's `CORS_ORIGINS` got `https://stayout.fyi` and its `www`, beside `undercut.nilanjan.xyz` (preflight
-  verified for all three). Remaining: `NEXT_PUBLIC_SITE_URL` in Vercel, then a 308
-  from the old domain. The repo and package stay `undercut`.
+  verified for all three). On 12 December 2026 the deployed share image used `https://stayout.fyi/og`
+  and www redirected to the apex (308). Both authoritative servers, Google and Cloudflare resolved the apex.
+  Local DNS subsequently resolved and normal HTTPS returned 200. The old-domain 308 is pending. The repo and package stay `undercut`.
   `api.stayout.fyi` (A record to the VPS, DNS only) is a second site block in `~/proxy/Caddyfile` for the same
-  API, verified on 12 December (health, CORS). Remaining: set `NEXT_PUBLIC_API_URL` to it in Vercel and redeploy;
-  `deploy.sh` and the docs still use `undercut-api.nilanjan.xyz`, which keeps working. The Caddyfile is a
+  API, verified on 12 December (health, CORS). The deployed browser bundle uses `https://api.stayout.fyi`.
+  `deploy.sh` and the API reference still use `undercut-api.nilanjan.xyz`, which keeps working. The Caddyfile is a
   single-file mount: append or overwrite it in place (never `sed -i`), then validate and reload.
 - `docs/` — `api/` (HTTP API reference, one page per endpoint; keep in sync with `undercut/server/`),
   `parser-choice.md`.

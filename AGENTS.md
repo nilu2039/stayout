@@ -3,7 +3,10 @@
 Use StayOut in public copy. Keep the repository, package and CLI named `undercut`.
 The built wordmark, OpenAPI title and CLI help were checked on 12 December 2026.
 Verified the racing S at favicon size and in the share card. All 139 backend and 19 web tests passed.
-See the roadmap for the domain move and demo refresh.
+Public DNS and Vercel HTTPS passed for `stayout.fyi` on 12 December 2026.
+Local DNS and HTTPS now pass too. The old-domain redirect is pending.
+The README demo and five screenshots were verified against the local build. See the roadmap
+for the missing Decisions and Rulebook routes on the public API.
 
 Read [CLAUDE.md](CLAUDE.md) for shared project guidance and [web/AGENTS.md](web/AGENTS.md)
 for Next.js work.
