@@ -5,35 +5,32 @@ explains them. Change both together.
 
 ## Idea
 
-**Race control at night.** Undercut answers "was that a penalty?", so the page looks like the screen in the
-stewards' room: a near-black timing screen, condensed italic headlines, monospace for refs and numbers, one
-signal-red action, flag yellow for anything race control says. It should look worth sharing, but the
-answer and its citations always come first.
+**A race poster and a timing screen.** The landing page and question reports share a warm paper
+background, black italic headlines, red accents and a checkerboard motif. The circuit, incident replays
+and race charts use dark surfaces so car colours and telemetry are easy to follow. The white question
+box has a graphite submit button that turns red when the question is valid.
 
-Generic motorsport visuals only: kerbs, start lights, timing screens. **No F1 or FIA marks, logos, team
-liveries or the F1 typeface.** Dark only (`color-scheme: dark`); there is no light theme.
+Generic motorsport visuals only. **No F1 or FIA marks, logos, team liveries or the F1 typeface.**
 
 ## Colour
 
 | Token | Value | Used for |
 |---|---|---|
-| `--bg` | `#08090b` | page canvas |
-| `--card` | `#111317` | the ask box, the answer card |
-| `--subtle` | `#171a1f` | panels inside the card (case cards, rows, decision list) |
-| `--chip` | `#1f2329` | article chips, hover fills |
-| `--fg` | `#f2f3f5` | headings, the verdict, bold text |
-| `--muted` | `#9aa1ab` | body text that supports, labels |
-| `--faint` | `#5d646e` | hints, footer, placeholder |
-| `--line` / `--line-soft` | `#262a31` / `#1b1e23` | borders / row dividers |
-| `--primary` | `#ff2d2d` | **the** action (Ask, Post on X), start lights, kerb, replay buttons |
-| `--accent` / `--accent-tint` | `#ff5a4f` / `#3a1414` | decision chips (text / fill), links |
-| `--flag` | `#ffd21f` | race-control text: "Ask the stewards", "Stewards' verdict", session tags, replay captions |
-| `--green` | `#2bd97c` | the "2026 season" live dot, throttle bars |
-| `--danger` | `#ff6b6b` | error messages |
-| `--series-1..3` | `#38c6ff` `#ff8a1f` `#c77dff` | the cars in replays and charts (never red: red means action) |
+| `--bg` | `#f6f5f0` | page canvas |
+| `--card` | `#fff` | question, cases and source cards |
+| `--chip` | `#eeeee9` | article chips |
+| `--fg` | `#141516` | headings and body text |
+| `--muted` / `--faint` | `#53565b` / `#626467` | supporting text, hints and footer |
+| `--line` / `--line-soft` | `#d2d2cc` / `#e3e3dd` | borders and row dividers |
+| `--primary` | `#e62d1c` | primary actions, checkerboard rules and replay buttons |
+| `--accent` / `--accent-tint` | `#ba2719` / `#ffebe6` | links and decision chips |
+| `--flag` | `#ffd21f` | race control and replay captions |
+| `--green` | `#079d55` | season dot |
+| `--danger` | `#b81e12` | error messages |
+| `--series-1..3` | `#38c6ff` `#ff8a1f` `#c77dff` | cars in replays and charts |
 
-Red is spent on actions and on decisions you can open; don't use it for decoration. Yellow is spent on what
-the stewards or race control say. shadcn's token names are mapped onto these in the `@theme inline` block.
+The dark panels override the paper palette locally with a `#101319` canvas, white text,
+`#b8bfc9` supporting text and `#2bd97c` throttle bars.
 
 ## Type
 
@@ -43,21 +40,16 @@ the stewards or race control say. shadcn's token names are mapped onto these in 
 | JetBrains Mono | `font-mono` | labels (uppercase, `tracking-widest`, `text-xs`), refs, chips, numbers, telemetry |
 | Inter | `font-sans` (default) | everything you read: the verdict, cases, explanations |
 
-Labels look like `ASK THE STEWARDS`: mono, uppercase, wide tracking, small, often with a 4 × 12 px yellow bar
-in front.
-
 ## Atmosphere
 
-- **Kerb stripe** (`.kerb`): 6 px of red/white diagonal stripes, at the top of the page and of the answer card.
-  It's the signature; use it nowhere else.
-- **Telemetry grid**: a 48 px grid on `body::before`, masked to fade out from the top centre, plus a red glow
-  above the hero. Keep it faint (white at 4.5 %).
+- **Checkerboard** beside the hero label and report label, repeated in red beside section headings.
+- **Telemetry grid** behind the circuit and replay maps.
 - **Start lights** (`.lights`, `components/start-lights.tsx`): five reds light one by one while an answer
   loads, with status lines underneath. They replace any spinner.
-- **Track map** (`components/track-canvas.tsx`, landing only): ten cars lapping the British GP outline (a real
-  outline from `track_outlines`, baked in) on a canvas. The pointer pushes cars off line and they turn flag
-  yellow until they settle back. Three cars in the replay series colours, the rest `--muted`; never red. A
-  still frame under `prefers-reduced-motion`.
+- **Track map** (`components/track-canvas.tsx`, landing only): an SVG projection of the British GP
+  outline with raised kerbs and animated demo laps. Drag or use the arrows to rotate, switch between
+  overhead and angled views, or pause playback. Reduced motion starts paused. The yellow Turn 6 pin
+  jumps to the decision below. The cars illustrate the circuit and do not represent incident telemetry.
 - **Motion**: answers and the loader `rise` in (0.5 s). Both turn off under `prefers-reduced-motion`.
 
 ## Logo
@@ -81,45 +73,42 @@ team mark.
 
 1. Logo lockup (mark + "Under**cut**", the second half red) and the "2026 season" live dot.
 2. Hero: "WAS THAT A **PENALTY?**" and one sentence on what the site does.
-3. Ask box, with three example questions under it ("Try").
+3. Ask box, with three topic buttons that fill in an editable question ("Try").
 4. On the landing only (no question asked, no `?q=`, `data-landing` on `AskPanel`):
    - **Track panel** (`components/track-panel.tsx`): the track map in a tall rounded panel, beside the hero from
-     `lg`, under the ask box on phones. Over it, a frosted race-control message about a real decision on that
+     `lg`, under the ask box on phones. Below the circuit, a race-control message about a real decision on that
      circuit (British GP 71) with an outlined "Ask about it" link: outlined, because the Ask button is the one
      solid red action.
-   - **How it works** (`components/how-it-works.tsx`): three rows (Precedents, Penalties, Replays), each a
-     heading and a line beside an example exchange: the question as a right-hand bubble, a shortened
-     "Stewards' verdict" with real decision chips linked to the FIA PDFs, and "Ask this for real". The
+   - **How it works** (`components/how-it-works.tsx`): three expandable rows (Precedents, Penalties,
+     Replays). Each opens an example question, a shortened verdict, links to the original FIA PDFs
+     and an "Ask this question" action. The first row opens by default. The
      examples are real 2026 decisions; check them against the database when you change them. Replays are
-     named here on purpose: nothing else on the landing says they exist.
+     named here on purpose: they are available for individual decisions.
 5. Start lights while waiting, then the answer card.
 6. Footer: the model may be wrong, guidelines are not regulations, not affiliated, data sources.
 
-**Wide screens.** Before a question, from `lg` the landing is 1240 px wide: hero and ask box on the left, the
-track panel on the right, "How it works" under both. Without the landing (a phone, or a shared link loading)
-it is one 760 px column. Once a question is asked (`data-split` on
-`AskPanel`), from `lg` (1024 px) the page widens to 1600 px and splits into panes so the answer is on screen
-without scrolling past the hero: a sticky 22 rem left pane (smaller headline, explainer hidden, ask box and
-examples) and the answer on the right. From `2xl` (1536 px) the answer card splits again: answer text on the
-left, the opening replay and "All sources" in a 26 rem column on the right. Narrower screens keep the one
-column, in the same order.
+**Wide screens.** Both pages use a 1240 px shell from 1024 px, with a single column up to
+760 px on smaller screens. The landing page pairs the question form with Silverstone. In a report,
+the question and counts span the page, with the ruling on the left and evidence on the right.
+On small screens the ruling comes first. Edit question reopens the existing draft and New question
+returns to the empty form.
 
-## Answer card
+## Question report
 
-The model writes plain lines; `lib/blocks.ts` turns them into a layout (no backend change). Top to bottom:
+`lib/blocks.ts` turns the model's plain lines into sections, cases and compact lists.
 
-1. **Kerb, "STEWARDS' VERDICT", the question** as the card's title, so a shared screenshot explains itself.
-   For a question across decisions, a mono label line under it gives the API's counts (`matching`):
-   "84 matching decisions in 2026 (64 multi-driver) · 59 lap time deleted · 5 time penalty …". The totals come
-   from SQL, not the model, so they stay on the card even when the prose says something else.
-2. **Opening replay** only when the answer cites **1–2 decisions** (`FEW`): the question is about one
-   incident. For broader questions a single replay would show a random crash first.
-3. **Verdict**: the first paragraph, larger and bright. A paragraph with **more than 3 citations**
+1. **Question and counts.** Questions longer than 115 characters use a smaller mixed-case title.
+   When `matching` is available, the red total and dark penalty breakdown show the API counts for
+   the entire scope, including multi-driver decisions.
+2. **Incident replay** in the evidence column for answers citing **1–2 decisions** (`FEW`) with
+   available telemetry. Broader answers keep replays with individual decisions. The controls adapt
+   to the available panel width. Reduced motion starts paused. Estimated times are labelled.
+3. **Verdict**: the first paragraph, larger and heavier. A paragraph with **more than 3 citations**
    (`INLINE_REFS`) shows the sentence clean and folds the chips into "▸ N sources".
-4. **Section labels**: lines ending in ":" become mono labels.
+4. **Section labels**: lines ending in ":" become bold subheadings.
 5. **Cases**: each list line.
-   - **Card** (lists of up to 4): yellow session tag (or `01`, `02` for numbered lists), who and where in
-     bold, what happened, its sources, "▶ Replay the incident".
+   - **Card** (lists of up to 4): red session tag (or `01`, `02` for numbered lists), who and where in
+     bold, what happened, its sources, "Replay the incident".
    - **Row** (lists longer than 4, `COMPACT`): one line like a timing table; the decision chip and a
      "▶ Replay" button on the right (under the text on phones); the replay opens under its row.
    - **Total** (a line citing **more than 2 decisions**, `SINGLE`): "19 penalised collisions…" is a count, not
@@ -127,9 +116,9 @@ The model writes plain lines; `lib/blocks.ts` turns them into a layout (no backe
      title and its own ▶ Replay. Never give a total one replay button.
    - An article cited right after "under" stays in the sentence as plain mono text ("under B1.8.5"); other
      citations move to the sources row.
-6. **All sources**, folded (open when there are 3 or fewer decisions): every decision with its replay and
+6. **FIA sources**, folded (open when there are 3 or fewer decisions): every decision with its replay and
    race chart, then every article.
-7. **Share**: "Disagree with the stewards? Share it", Copy link, Post on X (red).
+7. **Share**: Copy link and Post on X beneath the ruling.
 
 ## Chips
 

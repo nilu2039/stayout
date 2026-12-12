@@ -39,7 +39,7 @@ export function ReplayPlayer({ data }: { data: Replay }) {
   const allT = cars.flatMap((c) => c.pos.t);
   const [t0, t1] = [Math.min(...allT), Math.max(...allT)];
   const [t, setT] = useState(t0);
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(() => typeof window !== "undefined" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const frame = useRef<number | null>(null);
 
   useEffect(() => {
@@ -68,8 +68,10 @@ export function ReplayPlayer({ data }: { data: Replay }) {
   const xs = cars.flatMap((c) => c.pos.x);
   const ys = cars.flatMap((c) => c.pos.y.map((v) => -v)); // SVG y points down
   const [minX, maxX, minY, maxY] = [Math.min(...xs) - PAD, Math.max(...xs) + PAD, Math.min(...ys) - PAD, Math.max(...ys) + PAD];
-  const size = Math.max(maxX - minX, maxY - minY);
-  const view = `${(minX + maxX - size) / 2} ${(minY + maxY - size) / 2} ${size} ${size}`;
+  // Fit all samples inside a landscape viewport, including vertical straights.
+  const size = Math.max(maxX - minX, (maxY - minY) * 1.6);
+  const height = size / 1.6;
+  const view = `${(minX + maxX - size) / 2} ${(minY + maxY - height) / 2} ${size} ${height}`;
   const unit = size / 300; // one screen-ish pixel in track units
   const track = data.track.map(([x, y]) => `${x},${-y}`).join(" ");
 
@@ -83,10 +85,8 @@ export function ReplayPlayer({ data }: { data: Replay }) {
     <figure className="replay">
       <figcaption>
         {data.message}
-        <span className="muted">
-          {" "}· {data.lap ? `lap ${data.lap} · ` : ""}{TIMING[data.timing]} Positions and telemetry from OpenF1, about 4
-          samples a second.
-        </span>
+        {data.lap ? ` · Lap ${data.lap}` : ""}
+        {data.timing !== "race_control" && <span className="block text-muted-foreground">Estimated incident time</span>}
       </figcaption>
       <ul className="legend" aria-label="Cars">
         {cars.map((c, i) => (
@@ -163,6 +163,10 @@ export function ReplayPlayer({ data }: { data: Replay }) {
           onChange={(e) => { setPlaying(false); setT(Number(e.target.value)); }} />
         <span className="time">{t >= 0 ? "+" : ""}{t.toFixed(1)} s</span>
       </div>
+      <details className="replay-notes">
+        <summary>Timing &amp; telemetry</summary>
+        <p>{TIMING[data.timing]} Positions and telemetry from OpenF1, about 4 samples a second.</p>
+      </details>
     </figure>
   );
 }

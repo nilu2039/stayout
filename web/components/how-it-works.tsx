@@ -66,41 +66,31 @@ const STEPS: { label: string; title: string; text: string; question: string; rep
   },
 ];
 
-/** The landing under the hero: three example exchanges, each a link to ask it for real. */
+/** Native disclosures keep the examples usable before hydration. */
 export function HowItWorks() {
   return (
-    <section aria-labelledby="how" className="mt-20">
-      <h2 id="how" className="flex items-center gap-2 font-mono text-xs tracking-widest text-flag uppercase">
-        <span className="h-3 w-1 bg-flag" aria-hidden />
-        How it works
-      </h2>
-      <ol className="mt-8 grid gap-14 lg:gap-20">
-        {STEPS.map((s, i) => (
-          <li key={s.label} className="grid items-center gap-6 lg:grid-cols-2 lg:gap-12">
-            <div>
-              <p className="font-mono text-xs tracking-widest text-faint uppercase">
-                {String(i + 1).padStart(2, "0")} · {s.label}
-              </p>
-              <h3 className="mt-2 font-display text-4xl leading-none font-extrabold uppercase italic lg:text-5xl">{s.title}</h3>
-              <p className="mt-3 max-w-[28rem] text-muted-foreground">{s.text}</p>
-            </div>
-            <div className="rounded-2xl border bg-card/70 p-4 sm:p-5">
-              <p className="font-mono text-[0.7rem] tracking-widest text-faint uppercase">You &amp; the stewards · example</p>
-              <p className="mt-4 ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-accent px-4 py-2.5 text-sm">{s.question}</p>
-              <div className="mt-3 max-w-[92%] rounded-2xl rounded-bl-sm border border-flag/25 bg-muted px-4 py-3 text-sm text-muted-foreground [&_li]:text-foreground">
-                <p className="mb-1.5 font-mono text-[0.7rem] tracking-widest text-flag uppercase">Stewards&apos; verdict</p>
-                {s.reply}
+    <section id="how" aria-labelledby="guide-title" className="guide">
+      <h2 id="guide-title" className="font-display text-5xl font-extrabold uppercase italic sm:text-6xl">How it works</h2>
+      {STEPS.map((step, i) => (
+        <details name="guide" key={step.label} open={i === 0}>
+          <summary>
+            <span className="font-mono text-xs tracking-widest uppercase">0{i + 1} / {step.label}</span>
+            <span className="font-display text-2xl font-bold uppercase italic sm:text-4xl">{step.title}</span>
+          </summary>
+          <div className="grid items-start gap-6 pb-8 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+            <p className="max-w-md leading-relaxed text-muted-foreground">{step.text}</p>
+            <div className="rounded-xl border bg-card p-5 sm:p-7">
+              <h3 className="mb-4 text-lg font-semibold">{step.question}</h3>
+              <div className="text-sm leading-relaxed text-muted-foreground [&_li]:text-foreground">
+                {step.reply}
               </div>
-              <a href={`/?q=${encodeURIComponent(s.question)}`} className="mt-4 inline-block font-mono text-xs no-underline hover:underline">
-                Ask this for real →
+              <a href={`/?q=${encodeURIComponent(step.question)}`} className="mt-5 inline-block text-sm font-semibold no-underline hover:underline">
+                Ask this question →
               </a>
             </div>
-          </li>
-        ))}
-      </ol>
-      <p className="mt-14 font-mono text-xs leading-relaxed text-faint">
-        Every answer cites its FIA document numbers and regulation articles, linked to the original PDFs.
-      </p>
+          </div>
+        </details>
+      ))}
     </section>
   );
 }

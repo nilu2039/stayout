@@ -1,8 +1,8 @@
 "use client";
 
 import axios from "axios";
-import { useEffect, useRef, type ReactNode } from "react";
-import { AnswerCard } from "@/components/answer-card";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AnswerCard, ReportTitle } from "@/components/answer-card";
 import { AskForm } from "@/components/ask-form";
 import { StartLights } from "@/components/start-lights";
 import { useAsk } from "@/hooks/use-ask";
@@ -13,10 +13,7 @@ import { questionSchema } from "@/lib/schemas";
 /** The question box and what it returns: a status line while waiting, then the answer or an error.
  * A shared link (`/s/<id>`, or an older `/?q=`) asks its question on load; every question asked goes into the address
  * bar, as `/?q=` while waiting and as `/s/<id>` once answered.
- * On wide screens, once a question is asked, `intro` and the box become a sticky left pane beside the answer
- * (`data-split`, which the page and hero read through `has-`/`group-` variants).
- * `aside` (beside the box from `lg`, under it on phones) and `home` (under both) show only on the landing
- * (`data-landing`): not once a question is asked or a shared link loads. */
+ * The form stays mounted while editing a report so a draft survives closing the editor. */
 export function AskPanel({ initialQuestion, intro, aside, home }: {
   initialQuestion?: string;
   intro?: ReactNode;
@@ -24,6 +21,7 @@ export function AskPanel({ initialQuestion, intro, aside, home }: {
   home?: ReactNode;
 }) {
   const ask = useAsk();
+  const [editing, setEditing] = useState(false);
   const asked = useRef(false);
 
   // Typed and shared-link questions both go through here, so both are counted with their outcome.
@@ -40,11 +38,13 @@ export function AskPanel({ initialQuestion, intro, aside, home }: {
   }
 
   function onAsk(q: string) {
+    setEditing(false);
+    window.scrollTo(0, 0);
     window.history.replaceState(null, "", `/?q=${encodeURIComponent(q)}`);
     run(q, "form");
   }
 
-  const landing = ask.isIdle && !initialQuestion;
+  const landing = ask.isIdle && !questionSchema.safeParse(initialQuestion).success;
 
   useEffect(() => {
     const q = questionSchema.safeParse(initialQuestion);
@@ -56,25 +56,41 @@ export function AskPanel({ initialQuestion, intro, aside, home }: {
 
   return (
     <div
-      data-split={ask.isIdle ? undefined : ""}
+      data-report={landing ? undefined : ""}
       data-landing={landing ? "" : undefined}
-      className="group lg:data-landing:grid lg:data-landing:grid-cols-2 lg:data-landing:items-center lg:data-landing:gap-x-12 lg:data-split:grid lg:data-split:grid-cols-[22rem_minmax(0,1fr)] lg:data-split:items-start lg:data-split:gap-10"
+      className="mt-10 lg:data-landing:mt-14 lg:data-landing:grid lg:data-landing:grid-cols-2 lg:data-landing:items-center lg:data-landing:gap-x-12"
     >
-      <div className="lg:group-data-split:sticky lg:group-data-split:top-0 lg:group-data-split:max-h-dvh lg:group-data-split:overflow-y-auto lg:group-data-split:pb-6">
-        {intro}
+      {!landing && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="race-label flex">{ask.data ? "Stewards’ verdict" : "Stewards’ review"}</p>
+          {ask.data && (
+            <button className="edit-question" aria-expanded={editing} aria-controls="question-editor" onClick={() => setEditing(!editing)}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                <path d="M15 5l4 4M4 16 17 3a2.83 2.83 0 0 1 4 4L8 20l-5 1Z"/>
+              </svg>
+              {editing ? "Close editor" : "Edit question"}
+            </button>
+          )}
+        </div>
+      )}
+      <div id="question-editor" hidden={!landing && !editing && !ask.isError}>
+        {landing && intro}
         <AskForm initialQuestion={initialQuestion} pending={ask.isPending} onAsk={onAsk} />
       </div>
       {landing && <div className="mt-10 lg:mt-0">{aside}</div>}
-      <div className="min-w-0 lg:group-data-landing:col-span-2">
-        {landing && home}
-        {ask.isPending && <StartLights />}
-        {ask.isError && (
-          <p className="mt-8 rounded-xl border border-destructive/40 bg-card px-4 py-3 text-sm text-destructive" role="alert">
-            {errorMessage(ask.error)}
-          </p>
-        )}
-        {ask.data && <AnswerCard data={ask.data} />}
-      </div>
+      {landing && <div className="min-w-0 lg:col-span-2">{home}</div>}
+      {!landing && !ask.data && !ask.isError && (
+        <>
+          <ReportTitle question={ask.variables ?? initialQuestion ?? ""} />
+          <StartLights />
+        </>
+      )}
+      {ask.isError && (
+        <p className="mt-8 rounded-xl border border-destructive/40 bg-card px-4 py-3 text-sm text-destructive" role="alert">
+          {errorMessage(ask.error)}
+        </p>
+      )}
+      {ask.data && <AnswerCard data={ask.data} />}
     </div>
   );
 }

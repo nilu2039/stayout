@@ -1,149 +1,134 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /** British GP outline from the track_outlines table, every 3rd point, scaled to 0–1000 (y up, as OpenF1). */
 const TRACK: [number, number][] = [[49,331],[68,357],[95,393],[110,415],[129,444],[145,465],[170,488],[195,499],[225,501],[269,496],[312,502],[344,522],[363,541],[382,559],[396,570],[412,580],[424,581],[437,574],[444,564],[447,549],[451,528],[459,518],[479,518],[486,526],[493,541],[498,556],[501,578],[499,606],[485,634],[468,653],[437,678],[408,702],[374,731],[345,757],[320,778],[289,806],[260,831],[238,850],[212,868],[192,874],[174,873],[150,854],[145,838],[144,818],[141,805],[129,791],[115,787],[104,790],[95,799],[91,809],[89,829],[92,845],[100,865],[116,894],[131,914],[151,936],[184,959],[215,972],[242,978],[269,982],[302,985],[333,989],[360,992],[397,996],[433,1000],[462,996],[493,978],[510,954],[518,934],[528,895],[533,867],[537,836],[539,803],[540,775],[545,729],[552,705],[567,665],[572,637],[568,615],[559,576],[560,553],[568,532],[581,510],[586,492],[584,474],[557,438],[539,429],[513,405],[500,388],[484,358],[471,331],[453,295],[441,269],[425,237],[408,202],[391,165],[378,139],[359,102],[339,66],[321,36],[305,17],[287,5],[259,0],[238,6],[221,20],[205,43],[185,76],[171,97],[154,119],[136,141],[121,158],[107,174],[96,182],[76,185],[65,179],[48,171],[35,174],[21,183],[8,201],[0,227],[0,246],[9,276],[29,305]];
 
-const LAP_SECONDS = 16;
-const REACH = 70; // px: how near the pointer must come to push a car
-const CARS = [
-  // the three replay series colours, then a grey field
-  { color: "--series-1", lead: 0 },
-  { color: "--series-2", lead: 0.04 },
-  { color: "--series-3", lead: 0.09 },
-  ...[0.17, 0.24, 0.33, 0.45, 0.58, 0.7, 0.82].map((lead) => ({ color: "--muted", lead })),
-];
+const START = -28;
+const cars = ["#38c6ff", "#ff8a1f", "#c77dff", "#e1e8f3", "#38c6ff", "#ff8a1f"];
 
-type Car = { s: number; pace: number; off: number; offV: number; flag: number; color: string; trail: [number, number][] };
+// Orthographic projection. Fit the rotated bounds so the entire lap stays in view.
+function project(angle: number, flat: boolean) {
+  const a = angle * Math.PI / 180;
+  const tilt = flat ? 1 : 0.69;
+  const points = TRACK.map(([x, y]) => [
+    y * Math.cos(a) - x * Math.sin(a),
+    (x * Math.cos(a) + y * Math.sin(a)) * tilt,
+  ]);
+  const xs = points.map(([x]) => x);
+  const ys = points.map(([, y]) => y);
+  const width = Math.max(...xs) - Math.min(...xs);
+  const height = Math.max(...ys) - Math.min(...ys);
+  const scale = Math.min(548 / width, 318 / height);
+  const ox = 310 - (Math.min(...xs) + width / 2) * scale;
+  const oy = 207 - (Math.min(...ys) + height / 2) * scale;
+  const path = points.map(([x, y]) => [ox + x * scale, oy + y * scale]);
+  // Round the sampled outline with quadratic segments between midpoints.
+  const d = path.map(([x, y], i) => {
+    const [u, v] = path[(i + 1) % path.length];
+    return `Q${x} ${y} ${(x + u) / 2} ${(y + v) / 2}`;
+  });
+  return { route: "M" + d.at(-1)!.split(" ").slice(-2).join(" ") + d.join("") + "Z", turn: path[40] };
+}
 
-/** Landing-page decoration: cars lapping a circuit; the pointer nudges them off line and race control
- * flags them yellow until they settle. A still frame under prefers-reduced-motion. */
-export function TrackCanvas({ className }: { className?: string }) {
-  const ref = useRef<HTMLCanvasElement>(null);
+export function TrackCanvas() {
+  const svg = useRef<SVGSVGElement>(null);
+  const drag = useRef<number | null>(null);
+  const [angle, setAngle] = useState(START);
+  const [flat, setFlat] = useState(false);
+  const [paused, setPaused] = useState(true);
+  const { route, turn: [x, y] } = project(angle, flat);
 
   useEffect(() => {
-    const canvas = ref.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
-    const css = getComputedStyle(canvas);
-    const colour = (v: string) => css.getPropertyValue(v).trim();
-    const [trackColour, flagColour] = [colour("--context"), colour("--flag")];
-    const pointer = { x: -1e4, y: -1e4 };
-    let pts: [number, number][] = [];
-    let cum: number[] = [];
-    let length = 1;
-    const cars: Car[] = CARS.map((c, i) => ({
-      s: 1 - c.lead, pace: 1 + (i % 3) * 0.015 - i * 0.004, off: 0, offV: 0, flag: 0, color: colour(c.color), trail: [],
-    }));
-
-    function fit() {
-      const dpr = window.devicePixelRatio || 1;
-      const { width, height } = canvas!.getBoundingClientRect();
-      canvas!.width = width * dpr;
-      canvas!.height = height * dpr;
-      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const [pad, bottom] = [36, height * 0.25]; // more room at the bottom, where the race-control card sits
-      const scale = Math.min((width - 2 * pad) / 586, (height - pad - bottom) / 1000);
-      const [ox, oy] = [(width - 586 * scale) / 2, (height - bottom + pad + 1000 * scale) / 2];
-      pts = TRACK.map(([x, y]) => [ox + x * scale, oy - y * scale]);
-      pts.push(pts[0]);
-      cum = [0];
-      for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-      length = cum[cum.length - 1];
-      for (const car of cars) car.trail = [];
-    }
-
-    /** Point and unit normal at fraction s (0–1) of the lap. */
-    function at(s: number): [number, number, number, number] {
-      const d = (((s % 1) + 1) % 1) * length;
-      let i = 1;
-      while (i < cum.length - 1 && cum[i] < d) i++;
-      const [a, b] = [pts[i - 1], pts[i]];
-      const seg = cum[i] - cum[i - 1] || 1;
-      const t = (d - cum[i - 1]) / seg;
-      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, -(b[1] - a[1]) / seg, (b[0] - a[0]) / seg];
-    }
-
-    function step(dt: number) {
-      for (const car of cars) {
-        car.s += (car.pace * dt) / LAP_SECONDS;
-        const [x, y, nx, ny] = at(car.s);
-        const [px, py] = [x + nx * car.off, y + ny * car.off];
-        const d = Math.hypot(px - pointer.x, py - pointer.y);
-        let push = 0;
-        if (d < REACH) {
-          const side = (px - pointer.x) * nx + (py - pointer.y) * ny >= 0 ? 1 : -1;
-          push = side * (1 - d / REACH) * 2400;
-          car.flag = 1.5; // seconds of yellow after the last nudge
-        }
-        // a damped spring pulls the car back to the racing line
-        car.offV += (push - 60 * car.off - 9 * car.offV) * dt;
-        car.off = Math.max(-REACH, Math.min(REACH, car.off + car.offV * dt));
-        car.flag = Math.max(0, car.flag - dt);
-        car.trail.push([px, py]);
-        if (car.trail.length > 14) car.trail.shift();
-      }
-    }
-
-    function draw() {
-      const { width, height } = canvas!.getBoundingClientRect();
-      ctx!.clearRect(0, 0, width, height);
-      ctx!.lineJoin = ctx!.lineCap = "round";
-      ctx!.strokeStyle = trackColour;
-      ctx!.lineWidth = 14;
-      ctx!.beginPath();
-      pts.forEach(([x, y], i) => (i ? ctx!.lineTo(x, y) : ctx!.moveTo(x, y)));
-      ctx!.stroke();
-      for (const car of cars) {
-        const c = car.flag > 0 ? flagColour : car.color;
-        ctx!.strokeStyle = c;
-        ctx!.lineWidth = 3;
-        ctx!.globalAlpha = 0.35;
-        ctx!.beginPath();
-        car.trail.forEach(([x, y], i) => (i ? ctx!.lineTo(x, y) : ctx!.moveTo(x, y)));
-        ctx!.stroke();
-        ctx!.globalAlpha = 1;
-        const [x, y] = car.trail[car.trail.length - 1] ?? at(car.s);
-        ctx!.fillStyle = c;
-        ctx!.shadowColor = c;
-        ctx!.shadowBlur = 10;
-        ctx!.beginPath();
-        ctx!.arc(x, y, 4.5, 0, Math.PI * 2);
-        ctx!.fill();
-        ctx!.shadowBlur = 0;
-      }
-    }
-
-    fit();
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let frame = 0;
-    let last = performance.now();
-    function loop(now: number) {
-      step(Math.min(0.05, (now - last) / 1000)); // cap the step after a background tab
-      last = now;
-      draw();
-      frame = requestAnimationFrame(loop);
-    }
-    if (still) draw();
-    else frame = requestAnimationFrame(loop);
-
-    const move = (e: PointerEvent) => {
-      const r = canvas.getBoundingClientRect();
-      [pointer.x, pointer.y] = [e.clientX - r.left, e.clientY - r.top];
-    };
-    const leave = () => ([pointer.x, pointer.y] = [-1e4, -1e4]);
-    const resize = new ResizeObserver(() => { fit(); if (still) draw(); });
-    resize.observe(canvas);
-    canvas.addEventListener("pointermove", move);
-    canvas.addEventListener("pointerleave", leave);
-    return () => {
-      cancelAnimationFrame(frame);
-      resize.disconnect();
-      canvas.removeEventListener("pointermove", move);
-      canvas.removeEventListener("pointerleave", leave);
-    };
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setPaused(motion.matches);
+    update();
+    motion.addEventListener("change", update);
+    return () => motion.removeEventListener("change", update);
   }, []);
 
-  return <canvas ref={ref} className={className} aria-hidden />;
+  useEffect(() => {
+    const map = svg.current!;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (paused || !entry.isIntersecting) map.pauseAnimations();
+      else map.unpauseAnimations();
+    });
+    observer.observe(map);
+    return () => observer.disconnect();
+  }, [paused]);
+
+  return (
+    <>
+      <div className="flex items-center justify-between gap-2 px-4 pt-5 sm:px-6">
+        <div>
+          <p className="font-mono text-[11px] tracking-widest text-muted-foreground uppercase">British GP · Demo</p>
+          <h2 className="font-display text-4xl font-extrabold uppercase italic">Silverstone</h2>
+        </div>
+        <div className="flex gap-1.5">
+          <button className="map-button" onClick={() => setFlat(!flat)} aria-label="Top-down view" aria-pressed={flat} title="Toggle top-down view">{flat ? "3D" : "2D"}</button>
+          <button className="map-button" onClick={() => setAngle(START)} aria-label="Reset rotation" title="Reset rotation">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>
+          </button>
+          <button className="map-button" onClick={() => setPaused(!paused)} aria-label={paused ? "Play demo" : "Pause demo"} title={paused ? "Play demo" : "Pause demo"}>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden><path d={paused ? "M3 1L14 8 3 15Z" : "M3 2h3v12H3zM10 2h3v12h-3z"}/></svg>
+          </button>
+        </div>
+      </div>
+      <div className="relative">
+        <svg ref={svg} viewBox="0 0 620 414" className="w-full cursor-grab touch-pan-y select-none active:cursor-grabbing" aria-hidden
+          onPointerDown={e => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            drag.current = angle - e.clientX * 0.55;
+          }}
+          onPointerMove={e => {
+            if (drag.current !== null) setAngle(drag.current + e.clientX * 0.55);
+          }}
+          onLostPointerCapture={() => { drag.current = null; }}>
+          <defs>
+            <path id="lap" d={route}/>
+            <pattern id="mesh" width="45" height="45" patternUnits="userSpaceOnUse" patternTransform={`scale(1 ${flat ? 1 : 0.69}) rotate(${angle})`}>
+              <path d="M45 0H0V45" fill="none" stroke="#95afd7" strokeOpacity=".32"/>
+              <circle r="2" fill="#95afd7" opacity=".45"/>
+            </pattern>
+            <linearGradient id="edge" x2="0.4" y2="1">
+              <stop stopColor="#fff"/><stop offset=".45" stopColor="#8b97ad"/><stop offset="1" stopColor="#e8f1ff"/>
+            </linearGradient>
+          </defs>
+          <rect width="620" height="414" fill="url(#mesh)" className="circuit-grid"/>
+          <g fill="none" strokeLinejoin="round">
+            {!flat && <>
+              <use href="#lap" y="19" stroke="#000" strokeWidth="32" opacity=".65" style={{filter:"blur(8px)"}}/>
+              <use href="#lap" y="13" stroke="#ff4c39" strokeWidth="24"/>
+              <use href="#lap" y="11" stroke="#691e22" strokeWidth="25"/>
+              <use href="#lap" y="7" stroke="#bf3027" strokeWidth="25"/>
+              <use href="#lap" y="4" stroke="#571719" strokeWidth="25"/>
+            </>}
+            <use href="#lap" stroke="url(#edge)" strokeWidth="25"/>
+            <use href="#lap" stroke="#ed3636" strokeWidth="24" strokeDasharray="8 8"/>
+            <use href="#lap" stroke="#161b24" strokeWidth="18"/>
+            <use href="#lap" stroke="#303641" strokeWidth="15"/>
+            <use href="#lap" stroke="#e2e8f0" strokeOpacity=".45" strokeDasharray="5 7"/>
+          </g>
+          {cars.map((color, i) => (
+            <g key={i} fill={color}>
+              <animateMotion dur="21s" begin={`-${[0, 1, 5, 9, 13, 17][i]}s`} rotate="auto" repeatCount="indefinite"><mpath href="#lap"/></animateMotion>
+              <path d="M-52 0L-6 -5V5Z" opacity=".55"/>
+              <g stroke="#050609" strokeLinejoin="round">
+                <path fill="#101216" d="M-8 -6h5v12h-5zM4 -6h4v12H4z"/>
+                <path d="M-10 -6h2v4l6 -2h5l2 2 5 1v-4h2V5h-2V1L5 2 3 4h-5l-6 -2v4h-2Z"/>
+                <ellipse rx="2.5" ry="1.6" fill="#151820"/>
+              </g>
+            </g>
+          ))}
+        </svg>
+        <a href="#incident" aria-label="View Turn 6 incident" className="turn-pin" style={{left: x / 6.2 + "%", top: y / 4.14 + "%"}}>T6</a>
+      </div>
+      <div className="flex items-center justify-center gap-3 pb-4 font-mono text-[11px] tracking-widest text-muted-foreground uppercase">
+        <button className="map-button" aria-label="Rotate left" onClick={() => setAngle(angle - 15)}>←</button>
+        Drag to rotate
+        <button className="map-button" aria-label="Rotate right" onClick={() => setAngle(angle + 15)}>→</button>
+      </div>
+    </>
+  );
 }

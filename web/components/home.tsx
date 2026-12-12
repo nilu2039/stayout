@@ -21,15 +21,15 @@ async function SharedAsk({ question }: { question: Promise<string | undefined> }
   return <AskPanel initialQuestion={await question} intro={intro} aside={<TrackPanel />} home={<HowItWorks />} />;
 }
 
-/** Hero; beside an answer on wide screens it shrinks and drops its explainer to leave room for the ask box. */
+/** Landing headline and explainer. */
 const intro = (
   <>
-    <h1 className="mt-16 font-display lg:group-data-landing:mt-0 text-[clamp(3.5rem,13vw,7rem)] leading-[0.85] font-extrabold uppercase italic lg:group-data-split:mt-8 lg:group-data-split:text-6xl">
-      Was that a <span className="text-primary">penalty?</span>
+    <p className="race-label flex">Formula 1 · Stewards’ decisions</p>
+    <h1 className="font-display font-extrabold uppercase italic">
+      Was that a <span className="block text-primary">penalty?</span>
     </h1>
-    <p className="mt-6 max-w-[34rem] text-lg text-muted-foreground lg:group-data-split:hidden">
-      Ask about any incident. Get the stewards&apos; precedents, the penalties handed out and whether they were
-      consistent, each cited to its FIA document and regulation article.
+    <p className="mt-6 max-w-[34rem] text-lg text-muted-foreground">
+      Find similar incidents, compare penalties and check the original FIA rulings.
     </p>
   </>
 );
@@ -38,9 +38,8 @@ const intro = (
 export function Home({ question }: { question: Promise<string | undefined> }) {
   return (
     <>
-      <div className="kerb" aria-hidden />
-      <main className="mx-auto max-w-[760px] px-5 pt-10 pb-12 lg:has-data-landing:max-w-[1240px] lg:has-data-landing:px-8 lg:has-data-split:max-w-[1600px] lg:has-data-split:px-8">
-        <header className="flex items-center justify-between font-mono text-xs tracking-widest text-muted-foreground uppercase">
+      <main className="group mx-auto max-w-[760px] px-5 pt-6 pb-12 lg:max-w-[1240px] lg:px-8">
+        <header className="masthead flex items-center justify-between font-mono text-xs tracking-widest text-muted-foreground uppercase">
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full load clears the asked answer */}
           <a
             href="/"
@@ -52,7 +51,10 @@ export function Home({ question }: { question: Promise<string | undefined> }) {
             </span>
           </a>
           <span className="flex items-center gap-5">
-            <span className="flex items-center gap-2">
+            <a href="#how" className="hidden text-muted-foreground no-underline hover:text-foreground sm:group-has-data-landing:block">How it works</a>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- start a fresh question */}
+            <a href="/#q" className="hidden rounded-lg bg-primary px-3 py-2 font-display text-base font-bold tracking-normal text-white uppercase italic no-underline hover:bg-link group-has-data-report:block">+ New question</a>
+            <span className="season flex items-center gap-2 max-sm:group-has-data-report:hidden">
               <span className="size-2 animate-pulse rounded-full bg-[var(--green)]" aria-hidden />
               2026 season
             </span>

@@ -53,7 +53,7 @@ function Paragraph({ text, lead, decisions }: { text: string; lead: boolean; dec
   const pulled = pullRefs(text);
   const fold = pulled.refs.length > INLINE_REFS;
   return (
-    <div className={lead ? "text-xl leading-relaxed font-medium text-foreground" : "mt-4 leading-[1.75] text-foreground/85"}>
+    <div className={lead ? "text-lg leading-relaxed font-medium sm:text-xl text-foreground" : "mt-4 leading-[1.75] text-foreground/85"}>
       <p>
         <Pieces pieces={fold ? pulled.body : splitCitations(text)} decisions={decisions} plainRefs={fold} />
       </p>
@@ -67,7 +67,7 @@ function Paragraph({ text, lead, decisions }: { text: string; lead: boolean; dec
 }
 
 const replayButton =
-  "cursor-pointer rounded-md border border-primary/40 px-1.5 font-mono text-[0.72rem] text-primary hover:bg-primary hover:text-white data-[state=open]:bg-primary data-[state=open]:text-white";
+  "cursor-pointer rounded-md border border-primary/40 px-1.5 font-mono text-[0.72rem] text-link hover:bg-primary hover:text-white data-[state=open]:bg-primary data-[state=open]:text-white";
 
 /** One decision behind a total: its document, its title and its own replay. Mounted only when the total is
  * opened, so the replays are fetched then. */
@@ -102,16 +102,16 @@ function CaseCard({ text, number, compact, decisions }: {
   const summary = cited.length > SINGLE;
   const replay = useByRef("/replay", summary ? undefined : cited[0], replaySchema).data;
   const tag = (item.tag || number !== null) && (
-    <span className="font-mono text-[0.7rem] tracking-widest text-flag uppercase">
+    <span className="font-mono text-[0.7rem] tracking-widest font-semibold text-link uppercase">
       {number !== null && `${String(number).padStart(2, "0")} `}{item.tag}
     </span>
   );
   const watch = replay && (
-    <Toggle label={<span className="text-primary">▶ Replay the incident</span>}><ReplayPlayer data={replay} /></Toggle>
+    <Toggle label={<span className="text-link">Replay the incident</span>}><ReplayPlayer data={replay} /></Toggle>
   );
   if (summary) {
     return (
-      <li className={compact ? "border-b border-line-soft py-2.5 last:border-b-0" : "rounded-xl border bg-muted/50 px-5 py-3.5"}>
+      <li className={compact ? "border-b border-line-soft py-2.5 last:border-b-0" : "rounded-xl border bg-card px-5 py-3.5"}>
         <p className="leading-snug">
           {tag && <>{tag} </>}
           {item.subject && <span className="mr-1.5 font-semibold text-foreground">{item.subject}</span>}
@@ -130,13 +130,13 @@ function CaseCard({ text, number, compact, decisions }: {
     return (
       <Collapsible asChild>
         <li className="border-b border-line-soft py-2.5 last:border-b-0">
-          <div className="grid items-baseline gap-x-3 gap-y-1.5 sm:grid-cols-[1fr_auto]">
+          <div className="grid items-baseline gap-x-3 gap-y-1.5 @xl:grid-cols-[minmax(0,1fr)_minmax(0,38%)]">
             <p className="leading-snug">
               {tag && <>{tag} </>}
               {item.subject && <span className="mr-1.5 font-semibold text-foreground">{item.subject}</span>}
               <span className="text-foreground/80"><Pieces pieces={item.body} decisions={decisions} plainRefs /></span>
             </p>
-            <span className="flex flex-wrap items-center gap-1.5 sm:justify-end">
+            <span className="flex flex-wrap items-center gap-1.5 @xl:justify-end">
               {cited.map((r) => <Ref key={r} refId={r} decisions={decisions} />)}
               {replay && (
                 <CollapsibleTrigger className={replayButton}>▶ Replay</CollapsibleTrigger>
@@ -149,7 +149,7 @@ function CaseCard({ text, number, compact, decisions }: {
     );
   }
   return (
-    <li className="relative rounded-xl border bg-muted/50 py-3.5 pr-4 pl-5">
+    <li className="relative rounded-xl border bg-card py-3.5 pr-4 pl-5">
       <span className="absolute top-3.5 bottom-3.5 left-0 w-[3px] rounded-r bg-primary/70" aria-hidden />
       {tag && <p className="mb-1">{tag}</p>}
       {item.subject && <p className="font-semibold text-foreground">{item.subject}</p>}
@@ -163,7 +163,7 @@ function CaseCard({ text, number, compact, decisions }: {
 function List({ block, decisions }: { block: Extract<Block, { kind: "list" }>; decisions: Decisions }) {
   const compact = block.items.length > COMPACT;
   return (
-    <ol className={compact ? "mt-3 rounded-xl border bg-muted/40 px-4 py-1" : "mt-4 grid gap-2.5"}>
+    <ol className={compact ? "@container mt-3 rounded-xl border bg-card px-4 py-1" : "mt-4 grid gap-2.5"}>
       {block.items.map((text, j) => (
         <CaseCard
           key={j}
@@ -182,7 +182,7 @@ function List({ block, decisions }: { block: Extract<Block, { kind: "list" }>; d
 export function AnswerText({ answer, decisions }: { answer: string; decisions: Decisions }) {
   return toBlocks(answer).map((b, i) => {
     if (b.kind === "h") {
-      return <h3 key={i} className="mt-8 mb-3 font-mono text-xs tracking-widest text-muted-foreground uppercase">{b.text}</h3>;
+      return <h3 key={i} className="mt-8 mb-3 text-lg leading-snug font-bold">{b.text}</h3>;
     }
     if (b.kind === "p") return <Paragraph key={i} text={b.text} lead={i === 0} decisions={decisions} />;
     return <List key={i} block={b} decisions={decisions} />;
