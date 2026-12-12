@@ -13,7 +13,7 @@ export function SiteShell({ children, archive = false, rulebook = false }: { chi
         >
           <LogoMark size={28} className="ring-1 ring-border rounded-[7px]" />
           <span>
-            Under<span className="text-primary">cut</span>
+            Stay<span className="text-primary">Out</span>
           </span>
         </a>
         <span className="flex items-center gap-3 sm:gap-5">

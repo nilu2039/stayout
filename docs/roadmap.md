@@ -1,4 +1,4 @@
-# Undercut roadmap
+# StayOut roadmap
 
 Created 12 December 2026 · Proposed priorities
 
@@ -90,7 +90,10 @@ archived wording. ISC appendices remain incomplete and incident-date matching be
 
 ## Engineering work across phases
 
-- [ ] **Rename to Stay Out** — `stayout.fyi` is bought and allowed by the live API. Rename the visible site and logo, set `NEXT_PUBLIC_SITE_URL`, then redirect the old domain.
+- [x] Rename the public project to StayOut across the web app, share previews, API title, CLI help and documentation.
+  Verified the built wordmark, OpenAPI title and CLI help on 12 December 2026. All 19 web tests and 139 backend tests passed, along with lint, TypeScript and the production build.
+- [x] Replace the arrow with the StayOut racing S with two red checks in the header, share card, favicon and Apple icon. Checked the 16 px rendering, share card, lint and production build.
+- [ ] Finish the domain move to `stayout.fyi`. Set both public URLs in Vercel, redeploy, verify the new domain and redirect the old one. Refresh the recorded demo.
 - [ ] **Incremental ingestion** — Preserve labels, embeddings and replays for unchanged decisions. Reprocess new and revised documents before scheduling automatic updates.
 - [ ] **Streaming answers** — Show progress for uncached questions and verify citations before marking an answer complete.
 - [ ] **Answer verification** — Check numerical claims, including “only” and “all” claims about subsets, against database results.

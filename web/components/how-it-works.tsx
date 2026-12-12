@@ -20,7 +20,7 @@ const STEPS: { label: string; title: string; text: string; question: string; rep
   {
     label: "Precedents",
     title: "Ask in your own words.",
-    text: "Describe the incident. Undercut finds every stewards' decision like it this season.",
+    text: "Describe the incident. StayOut finds every stewards' decision like it this season.",
     question: "Which race collisions got a 5-second penalty?",
     reply: (
       <>

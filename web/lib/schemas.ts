@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** The undercut API's response shapes (docs/api/), checked at runtime; types are inferred from them. */
+/** The StayOut API's response shapes (docs/api/), checked at runtime; types are inferred from them. */
 
 export const citedDecisionSchema = z.object({ ref: z.string(), title: z.string().nullable(), url: z.string().nullable() });
 

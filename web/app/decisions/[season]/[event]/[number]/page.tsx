@@ -25,7 +25,7 @@ async function getDecision(params: Props["params"]) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { decision: d } = await getDecision(params);
   return {
-    title: `${d.driver ?? d.event} · ${incident(d.title)} · ${d.ref} · Undercut`,
+    title: `${d.driver ?? d.event} · ${incident(d.title)} · ${d.ref} · StayOut`,
     description: (d.decision ?? d.title).slice(0, 200),
     alternates: { canonical: decisionPath(d.ref) },
   };

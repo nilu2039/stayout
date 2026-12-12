@@ -8,7 +8,7 @@ import { rulePath, ruleSource, searchReference, sectionPath, sections } from "@/
 import { ruleDetailSchema, rulePageSchema, type RuleDetail } from "@/lib/schemas";
 
 export const metadata = {
-  title: "Interactive Rulebook · Undercut",
+  title: "Interactive Rulebook · StayOut",
   description: "Browse 2026 Formula 1 rules, guidance and the decisions that cite them.",
 };
 

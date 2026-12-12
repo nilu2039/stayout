@@ -10,7 +10,7 @@ export function questionMetadata(q: string | undefined): Metadata {
   if (!q) return {};
   const image = `/og?q=${encodeURIComponent(q)}`;
   return {
-    title: `${q} · Undercut`,
+    title: `${q} · StayOut`,
     openGraph: { title: q, images: [image] },
     twitter: { card: "summary_large_image", title: q, images: [image] },
   };

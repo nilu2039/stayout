@@ -16,6 +16,15 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
+## StayOut branding
+
+Keep StayOut as one word with Out in red in the header and share preview.
+Keep the SVG paths for the S and both red checks identical in `components/logo-mark.tsx` and `app/icon.svg`.
+Regenerate the ICO and Apple icon together. Checked the small icon, rendered share card,
+lint and production build on 12 December 2026.
+The built header and all 19 web tests passed on 12 December 2026. The domain move
+and demo refresh remain in the [roadmap](../docs/roadmap.md).
+
 ## Decisions Explorer
 
 Keep the six searchable filters in `components/decision-filters.tsx` consistent with the

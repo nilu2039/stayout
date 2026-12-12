@@ -2,7 +2,7 @@ import logging
 
 import typer
 
-app = typer.Typer(help="Undercut: precedent finder for stewards' decisions.", no_args_is_help=True)
+app = typer.Typer(help="StayOut: precedent finder for stewards' decisions.", no_args_is_help=True)
 
 
 @app.callback()

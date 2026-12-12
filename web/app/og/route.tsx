@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
           <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 40, fontWeight: 800, fontStyle: "italic" }}>
             <LogoMark size={52} />
             <div style={{ display: "flex" }}>
-              <span>Under</span><span style={{ color: "#ff2d2d" }}>cut</span>
+              <span>Stay</span><span style={{ color: "#ff2d2d" }}>Out</span>
             </div>
           </div>
           <div style={{ display: "flex", width: 560, justifyContent: "center", textAlign: "center", fontSize: size, lineHeight: 1.15, fontWeight: 700 }}>

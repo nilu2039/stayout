@@ -1,11 +1,11 @@
 # GET /health
 
-**In plain words:** Check whether Undercut can reach its database and its cache right now.
+**In plain words:** Check whether StayOut can reach its database and its cache right now.
 A success means Postgres answered a small query and Redis answered a ping.
 
 | Metadata | Value |
 | --- | --- |
-| Last updated | 2026-12-04 |
+| Last updated | 2026-12-12 |
 | Availability | All environments |
 
 ## Endpoint and access
@@ -78,6 +78,7 @@ interval or `Retry-After`.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-12 | Updated the project name to StayOut. |
 | 2026-12-04 | Evidence links point to `backend/` (folder renamed from `api/`). |
 | 2026-12-04 | A Redis outage now stops `/ask` too. |
 | 2026-11-30 | Documented the health probe, its failure shape and limitations. |

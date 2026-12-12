@@ -1,4 +1,4 @@
-# Undercut design
+# StayOut design
 
 How the web front end looks and why. The values live in `app/globals.css` and the components; this page
 explains them. Change both together.
@@ -54,24 +54,22 @@ The dark panels override the paper palette locally with a `#101319` canvas, whit
 
 ## Logo
 
-**The mark** (`components/logo-mark.tsx`, `app/icon.svg`): on a `--card` tile with 7/32 rounded corners, a
-white bar (the car ahead) and a red arrow under it that comes out further ahead: the undercut. Both lean
-12° like the italic display type. Original drawing: no letters, no speed lines, nothing from a series or
-team mark.
+**The mark** (`components/logo-mark.tsx`, `app/icon.svg`) is a continuous italic S.
+Two red checks finish its lower stroke and echo the chequered flag on the landing page.
 
-- Colours are fixed: `#f2f3f5` bar, `#ff2d2d` arrow, `#111317` tile. Don't recolour it or put it on red.
-- It must read at 16 × 16: two shapes only, no outline, no extra detail.
-- **Lockup**: the mark, then the "Under**cut**" wordmark in Barlow Condensed 800 italic, the mark about the
+- Use `#fffaf1` for the S, `#ff3028` for the checks and `#121316` for the tile.
+- Keep the silhouette legible at 16 × 16 without outlines or extra detail.
+- **Lockup**: the mark, then the "Stay**Out**" wordmark in Barlow Condensed 800 italic, the mark about the
   cap height plus a bit (28 px next to `text-2xl`), a 10 px gap. In the header the tile gets a 1 px `--line`
   ring so it doesn't sink into the canvas.
 - Files (App Router metadata conventions, `app/`): `icon.svg` (browsers), `favicon.ico` (16/32/48 PNGs,
-  older browsers), `apple-icon.png` (180 px, full-bleed square, iOS rounds it). The two PNG files are
+  older browsers), `apple-icon.png` (180 px, full-bleed square, iOS rounds it). The PNG and ICO sizes are
   rendered from `icon.svg` with sharp; redraw all three and the component together.
 - The link preview shows the lockup at 52 px, centred.
 
 ## Page
 
-1. Logo lockup (mark + "Under**cut**", the second half red) and the "2026 season" live dot.
+1. Logo lockup (mark + "Stay**Out**", the second half red) and the "2026 season" live dot.
 2. Hero: "WAS THAT A **PENALTY?**" and one sentence on what the site does.
 3. Ask box, with three topic buttons that fill in an editable question ("Try").
 4. On the landing only (no question asked, no `?q=`, `data-landing` on `AskPanel`):

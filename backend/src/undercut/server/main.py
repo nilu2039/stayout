@@ -23,7 +23,7 @@ async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
 
 
 app = FastAPI(
-    title="Undercut",
+    title="StayOut",
     description="Precedent finder for stewards' decisions. Non-commercial; not affiliated with Formula 1.",
     version="0.1.0",
     lifespan=lifespan,

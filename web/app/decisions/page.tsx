@@ -6,7 +6,7 @@ import { decisionsQuery } from "@/lib/decision-queries";
 import { readFilters } from "@/lib/decisions";
 
 export const metadata = {
-  title: "Decisions Explorer · Undercut",
+  title: "Decisions Explorer · StayOut",
   description: "Browse 2026 Formula 1 stewards’ decisions by driver, team, event, session, offence and penalty.",
 };
 

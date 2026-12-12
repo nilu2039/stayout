@@ -1,4 +1,4 @@
-# Undercut API reference
+# StayOut API reference
 
 **In plain words:** This reference covers the HTTP API for searching 2026 FIA Formula 1
 stewards' decisions, regulations and guidelines, and for asking questions that are answered
@@ -12,7 +12,7 @@ every fact points at a real decision or article.
 | Base URL | Live: `https://undercut-api.nilanjan.xyz`; local: `http://127.0.0.1:8000` |
 | API version | No version prefix; FastAPI app version `0.1.0` |
 
-Undercut is a non-commercial project, not affiliated with Formula 1 or the FIA.
+StayOut is a non-commercial project, not affiliated with Formula 1 or the FIA.
 
 ## Endpoints
 
@@ -182,6 +182,7 @@ were checked against the running app on 2026-11-30; the 503s on 2026-12-04.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-12 | Updated the project name to StayOut. |
 | 2026-12-12 | Documented whole appendix references and separate excerpt identifiers. |
 | 2026-12-12 | Added rulebook browsing, source lookup and explanations with shared limits. |
 | 2026-12-12 | Added the Decisions Explorer endpoints and matching filters to answers. |

@@ -1,6 +1,6 @@
 <div align="center">
 
-# Undercut
+# StayOut
 
 ### Was that a penalty?
 
@@ -17,7 +17,7 @@ they were consistent, each one cited to its FIA document and regulation article.
 ![pyright strict](https://img.shields.io/badge/pyright-strict-2C6BED)
 ![Season](https://img.shields.io/badge/season-2026-ef3b2d)
 
-<img src="docs/media/intro.gif" alt="Asking Undercut what Hadjar got in Las Vegas: the answer cites the decision and article B5.13.2, with a replay of the incident" width="800">
+<img src="docs/media/intro.gif" alt="Asking StayOut what Hadjar got in Las Vegas: the answer cites the decision and article B5.13.2, with a replay of the incident" width="800">
 
 <sub>Full-quality video: <a href="docs/media/intro.mp4">docs/media/intro.mp4</a></sub>
 
@@ -28,7 +28,7 @@ they were consistent, each one cited to its FIA document and regulation article.
 ## What it does
 
 Motorsport fans argue about penalties every race weekend: *"he got 5 seconds for that, but last month
-someone got nothing?"* The answers are all public, spread across hundreds of FIA PDFs. Undercut reads
+someone got nothing?"* The answers are all public, spread across hundreds of FIA PDFs. StayOut reads
 them so you don't have to.
 
 - **Finds precedents.** Ask in plain English ("What did drivers get for causing a collision at the

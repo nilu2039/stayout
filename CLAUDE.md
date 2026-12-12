@@ -1,4 +1,4 @@
-# Undercut
+# StayOut
 
 RAG precedent finder over FIA Formula 1 documents. Answers "find incidents like X; what
 penalties were given; was it consistent?" with exact FIA document numbers and rule articles.
@@ -12,8 +12,11 @@ project details here and link to them from the relevant agent guide. Mark verifi
 CI/CD handles release on push.
 
 ## Naming
-- Repo and Python package: `undercut`. Keep "F1"/"Formula 1" out of the project *name*
+- Public name and wordmark: StayOut (one word). Repo and Python package: `undercut`. Keep "F1"/"Formula 1" out of the project *name*
   (trademarks); fine in descriptions.
+The built StayOut wordmark, OpenAPI title and CLI help were verified on 12 December 2026.
+The StayOut racing S with two red checks is shared by the header, link previews and app icons. See `web/DESIGN.md` for export sizes and verification.
+All 139 backend and 19 web tests passed. The recorded demo still needs refreshing.
 
 ## Layout
 - `backend/` — all Python work (uv project, Python 3.12 pinned). Package in `backend/src/undercut/`.
@@ -55,9 +58,9 @@ CI/CD handles release on push.
   The dump leaves out `shared_questions` (share links are written on the server), so `pg_restore --clean`
   keeps the server's copy; since the server never runs Alembic, the API creates that table at startup
   (`shares.ensure_table`). A change to that table needs a hand-run ALTER on the server.
-  The site is being renamed to Stay Out at `stayout.fyi` (Cloudflare DNS only, front end on Vercel). On 12 December
+  The StayOut site is moving to `stayout.fyi` (Cloudflare DNS only, front end on Vercel). On 12 December
   the server's `CORS_ORIGINS` got `https://stayout.fyi` and its `www`, beside `undercut.nilanjan.xyz` (preflight
-  verified for all three). Remaining: the visible rename and logo, `NEXT_PUBLIC_SITE_URL` in Vercel, then a 308
+  verified for all three). Remaining: `NEXT_PUBLIC_SITE_URL` in Vercel, then a 308
   from the old domain. The repo and package stay `undercut`.
   `api.stayout.fyi` (A record to the VPS, DNS only) is a second site block in `~/proxy/Caddyfile` for the same
   API, verified on 12 December (health, CORS). Remaining: set `NEXT_PUBLIC_API_URL` to it in Vercel and redeploy;
