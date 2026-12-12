@@ -191,6 +191,12 @@ CI/CD handles release on push.
   Markdown tables or "87 - Oliver Bearman – Team" lines (`header.listed_drivers`), else the driver of the car
   in a "Car 30" title (`pipeline.fill_title_drivers`, from the season's other decisions). 536 of 539 filled;
   empty: one headerless table (Canada FP1 doc 24), a driver change, a session stop.
+  Explicit `Appendix B1` and `App. B1.1` stay separate from ordinary articles. Match ISC
+  Appendix H in either order and avoid reading the first letter of the next word as a clause.
+  For parser-only changes, run `uv run undercut refresh-citations --dry-run`, then omit
+  `--dry-run` to update only changed citation sets from local PDFs in one transaction.
+  On 12 December, 3 of 542 lists changed (Belgium 19, Singapore 29, Britain 58). A second
+  pass was clean. Deploy refreshed data separately from code. ISC appendix texts remain absent.
   `uv run undercut ingest-decisions` replaces rows by source URL, which wipes embeddings,
   extractions and replays for those rows; then run `uv run undercut embed`, `uv run undercut extract`
   and `uv run undercut fetch-replays` (each only processes rows still missing).
@@ -238,10 +244,13 @@ CI/CD handles release on push.
   Cache misses share the /ask IP limit and daily cap. Keep the original readable during failures.
   Verified with real Postgres, Redis, a live explanation and production page requests on 12 December.
   The restarted local API passed health, browse and detail checks for B1.8.5.
-  Rulebook search matches a literal substring of refs, headings or wording in the chosen section.
+  The web rulebook resolves complete IDs across sections via /rules/detail. Unresolved queries
+  fall back to a literal substring of refs, headings or wording in the chosen section via /rules.
   All 27 example links were verified against the local API on 12 December.
   The nine 2026 FIA source PDFs in `web/lib/rulebook.ts` matched local files byte for byte.
-  Match section and issue before linking to the first PDF page. Appendix citations remain incomplete.
+  Match section and issue before linking to the first PDF page. The rulebook joins
+  an appendix’s numbered excerpts in numeric order within one issue for whole-appendix links.
+  Excerpt numbers are archive identifiers. Keep decisions citing a whole appendix on its own page.
 - `GET /decisions` and `GET /decisions/detail?ref=` power the Decisions Explorer at `/decisions`.
   Server pages prefetch with a request-local QueryClient. HydrationBoundary shares the results with
   `useDecisions` and `useDecision`. Keep their query keys and fetchers together in `web/lib/decision-queries.ts`.

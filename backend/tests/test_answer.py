@@ -35,6 +35,8 @@ def test_citation_recall_counts_parent_article_for_items() -> None:
 
 
 def test_normalise_citation_to_stored_form() -> None:
+    assert normalise_citation("App B1.1") == "APPENDIX B1.1"
+    assert keep_known(["Appendix B1.1"], {"B1.1"}) == []
     assert normalise_citation("B5.13.2(b)") == "B5.13.2b"
     assert normalise_citation("B5.13.2a.") == "B5.13.2a"
     assert normalise_citation("PG.61") == "PG.61"  # guideline refs are left alone

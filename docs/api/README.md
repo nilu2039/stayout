@@ -55,12 +55,13 @@ All endpoints are available in every environment; there are no development-only 
 
 Every document is identified by a `ref`. Refs appear in search results, in answer citations
 and as inline `[ref]` markers inside answer text. They are stored as generated database
-columns, so the same ref always means the same document.
+columns. Split appendix excerpts also share a parent reference for the full text.
 
 | Kind | Format | Example |
 | --- | --- | --- |
 | Stewards' decision | `<season>/<event>/<document number>` | `2026/Las Vegas Grand Prix/64` |
 | Regulation article or lettered item | Section letter + article number, item letter appended | `B5.13.2`, `B1.6.3a` |
+| Formula 1 appendix | Whole appendix or numbered archive excerpt | `APPENDIX B1`, `APPENDIX B1.1` |
 | Penalty Guidelines row | `PG.<row>` | `PG.61` |
 | Driving Standards Guidelines section | `DSG.<letter>` | `DSG.G` |
 | International Sporting Code paragraph (stored since 2026-12-09) | `ISC <paragraph>` | `ISC 14.1.1`, `ISC 14.2` |
@@ -181,6 +182,7 @@ were checked against the running app on 2026-11-30; the 503s on 2026-12-04.
 
 | Date | Change |
 | --- | --- |
+| 2026-12-12 | Documented whole appendix references and separate excerpt identifiers. |
 | 2026-12-12 | Added rulebook browsing, source lookup and explanations with shared limits. |
 | 2026-12-12 | Added the Decisions Explorer endpoints and matching filters to answers. |
 | 2026-12-09 | The International Sporting Code (main articles, 2026 version of 25 June) is searchable as `ISC <paragraph>` refs; ask adds up to 3 rule chunks beyond its top 12 documents. |

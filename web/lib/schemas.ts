@@ -124,4 +124,5 @@ export const ruleDetailSchema = ruleEntry.extend({
   doc_type: z.enum(["regulation", "guideline"]), issue: z.number(), issue_date: z.string().nullable(),
   pages: z.array(z.number()).nullable(), text: z.string(), decisions: z.array(decisionSummarySchema),
 });
+export type RuleDetail = z.infer<typeof ruleDetailSchema>;
 export const explanationSchema = z.object({ explanation: z.string().min(1) });

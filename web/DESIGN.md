@@ -161,7 +161,8 @@ Group section links under binding rules and non-binding guidance. Use the graphi
 and red reference links in the index. Preserve case in article IDs and line breaks in the
 source. Use flag yellow for non-binding guidance and a separate tinted area for AI explanations.
 Citing rulings reuse the Decisions Explorer table.
-Keep the search scope visible above the field. Show a reference and two topic links below it
+Explain that article IDs work across sections and text searches stay in the selected section. Show a reference and two topic links below it
 that change with the selected section.
 Put the original FIA PDF link in the wording card footer with the first page number. Show
-the decision table only for linked rulings. Use a short note when citation coverage is missing.
+the decision table only for linked rulings. Use a short note for empty results.
+Label split appendices as excerpts and link to the whole appendix above the text.

@@ -49,6 +49,20 @@ def ingest_decisions(season: int = typer.Option(2026, help="Season year.")) -> N
         typer.echo(f"{name}: {n}")
 
 
+@app.command("refresh-citations")
+def refresh_citations(
+    season: int = typer.Option(2026, help="Season year."),
+    dry_run: bool = typer.Option(False, "--dry-run", help="List changes without writing them."),
+) -> None:
+    """Refresh decision citations from local PDFs without replacing decisions or replays."""
+    from undercut.decisions.pipeline import refresh_citations as run
+
+    changed = run(season, dry_run=dry_run)
+    for ref in changed:
+        typer.echo(ref)
+    typer.echo(f"{len(changed)} decisions {'would change' if dry_run else 'updated'}")
+
+
 @app.command("fetch-laps")
 def fetch_laps(
     season: int = typer.Option(2026, help="Season year."),

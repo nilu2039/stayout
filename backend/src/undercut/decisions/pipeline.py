@@ -10,15 +10,17 @@ from __future__ import annotations
 import json
 import logging
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
-from sqlalchemy import delete, insert, or_
+from sqlalchemy import delete, insert, or_, select, update
 from sqlalchemy.orm import Session
 
 from undercut.config import Settings, get_settings
 from undercut.db import get_engine
 from undercut.decisions.header import (
     TITLE_CAR,
+    Body,
     citations,
     is_decision,
     listed_drivers,
@@ -31,14 +33,44 @@ from undercut.parsing.pdf import open_pdf, page_text, pages, to_markdown
 log = logging.getLogger(__name__)
 
 
+def _plain_text(path: Path) -> str:
+    with open_pdf(path) as doc:
+        return "\n".join(page_text(p) for p in pages(doc))
+
+
+def _cited(body: Body) -> list[str]:
+    return citations("\n".join(filter(None, [body.infringement, body.decision, body.reason])))
+
+
+def refresh_citations(season: int, *, dry_run: bool) -> list[str]:
+    """Reparse only citation fields from source PDFs, without replacing decision rows."""
+    root = get_settings().data_dir
+    changed: list[str] = []
+    with Session(get_engine()) as session, session.begin():
+        rows = session.execute(
+            select(Decision.id, Decision.ref, Decision.source_pdf, Decision.articles_cited).where(
+                Decision.season == season
+            )
+        )
+        for decision_id, ref, source, previous in rows:
+            cited = _cited(parse_body(_plain_text(root / source)))
+            if set(cited) == set(previous or []):
+                continue
+            changed.append(ref)
+            if not dry_run:
+                session.execute(
+                    update(Decision).where(Decision.id == decision_id).values(articles_cited=cited or None)
+                )
+    return changed
+
+
 def _row(entry: dict[str, Any], settings: Settings) -> dict[str, Any] | None:
     path = settings.decisions_dir / entry["filename"]
-    with open_pdf(path) as doc:
-        text = "\n".join(page_text(p) for p in pages(doc))
+    text = _plain_text(path)
     header, body = parse_header(text), parse_body(text)
     if header is None or not is_decision(header, body, entry["title"]):
         return None
-    cited = citations("\n".join(filter(None, [body.infringement, body.decision, body.reason])))
+    cited = _cited(body)
     full_text = to_markdown(path)
     return {
         "season": entry["season"],

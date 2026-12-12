@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { rulePath, ruleSource, sectionPath } from "./rulebook.ts";
+import { rulePath, ruleSource, searchReference, sectionPath } from "./rulebook.ts";
 import { ruleDetailSchema, explanationSchema } from "./schemas.ts";
 
 test("citation and section links round-trip spaces, parentheses and search punctuation", () => {
@@ -29,4 +29,14 @@ test("source links target the archived issue and first PDF page", () => {
   for (const [section, issue] of Object.entries({ A: 3, B: 9, C: 21, D: 8, E: 7, F: 11, ISC: 20260625, DSG: 1, PG: 1 })) {
     assert.match(ruleSource({ section, issue, pages: null }), /^https:\/\/www\.fia\.com\/.+\.pdf$/);
   }
+});
+
+test("article IDs work independently of the selected section", () => {
+  for (const [query, ref] of [
+    ["ISC 12.4.1", "ISC 12.4.1"], ["  isc12.4.1.e ", "ISC 12.4.1e"],
+    ["b 1.6.3(A)", "B1.6.3a"], ["C9.3", "C9.3"], ["App. B1.1", "APPENDIX B1.1"],
+    ["pg 42", "PG.42"], ["dsg.a", "DSG.A"], ["DSG.NOTES A-C", "DSG.NOTES A-C"],
+  ]) assert.equal(searchReference(query), ref);
+  for (const query of ["Safety car", "B1.8.5 driving", "ISC", "F1", "12.4.1", ""])
+    assert.equal(searchReference(query), null);
 });

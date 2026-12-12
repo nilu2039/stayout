@@ -8,11 +8,14 @@ from sqlalchemy.orm import Session
 
 from undercut import answer
 from undercut.decisions import explorer
+from undercut.decisions.header import CITATION, citations
 from undercut.models import RegulationChunk as Rule
 
 
 def resolve(db: Session, ref: str) -> Rule | None:
     normalized = re.sub(r"(?<=\d)\(([a-z])\)(?:\([ivx]+\))?$", r"\1", ref.strip())
+    if (match := CITATION.fullmatch(normalized)) and match["appendix"]:
+        normalized = citations(normalized)[0]
     return explorer.articles(db, [normalized])[0][1]
 
 

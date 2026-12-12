@@ -12,4 +12,7 @@ keep the source reference, guidance status and shared explanation limits intact.
 archive and generated explanation were checked on 12 December 2026. After restarting the
 API, verify `/health` and `/rulebook?ref=B1.8.5` on the local site. See the roadmap for
 remaining ISC coverage and historical issue matching. Shareable reports are next. All nine sections have verified search examples.
-Original FIA links were verified for all nine issues. Appendix citation indexing remains open.
+Original FIA links were verified for all nine issues. Cross-section article lookup was
+verified with ISC 12.4.1 from Sporting. Appendix citations are indexed separately.
+Use `uv run undercut refresh-citations --dry-run` from backend before refreshing a season.
+The 542-document local refresh preserved labels, embeddings and replays. ISC appendix text remains missing.

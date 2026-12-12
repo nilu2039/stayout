@@ -66,7 +66,6 @@ def detail(session: Database, rule: Source) -> RuleDetail:
 @router.post("/explain")
 def explain(request: Request, rule: Source, session: Database) -> Explanation:
     key = rulebook.cache_key(rule)
-    session.expunge(rule)
     session.close()  # release the connection before waiting for the model
     try:
         cached = db.cache_get(key)

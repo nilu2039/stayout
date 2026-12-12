@@ -25,9 +25,12 @@ Completed on 12 December 2026. [Browse](api/rules/list-rules.md) · [Article det
 - [x] Make article citations open the original wording, issue, page and a plain-English explanation.
 - [x] Show related decisions and clearly distinguish guidance from binding rules.
 - [x] Let readers browse the rulebook by section and article.
+- [x] Open recognized article IDs from any section. Verified ISC 12.4.1 from Sporting, plus partial IDs and keyword fallback.
 - [x] Explain section search and offer clickable examples. All 27 examples returned matches in their sections.
 - [x] Link each article to its first page in the original FIA PDF. All nine downloads matched the archived files byte for byte.
-- [ ] Distinguish appendix citations from similarly numbered articles when indexing decisions.
+- [x] Distinguish appendix citations from similarly numbered articles. Whole appendices open
+  separately from their numbered excerpts. Rechecked 542 local PDFs, corrected three ISC
+  citation lists and verified a second pass found no changes. None explicitly cited Appendix B1.
 
 Verified with the local archive, a live explanation and production-rendered pages for search,
 pagination, rules, guidance, parent fallback and missing sources. After the local API restart,

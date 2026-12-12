@@ -42,3 +42,19 @@ export function ruleSource(rule: { section: string; issue: number; pages: number
   const first = rule.pages?.[0];
   return first && first > 0 ? `${url}#page=${first}` : url;
 }
+
+/** Only treat a whole query as a reference. A phrase mentioning a rule is still a text search. */
+export function searchReference(query: string) {
+  const text = query.trim().replace(/\s+/g, " ").toUpperCase();
+  const numbered = text.match(/^(ISC|[A-F]) ?(\d+(?:\.\d+)+)(?:\.?([A-Z])|\(([A-Z])\))?$/);
+  if (numbered) {
+    const [, code, number, letter, item] = numbered;
+    return code + (code === "ISC" ? " " : "") + number + (letter ?? item ?? "").toLowerCase();
+  }
+  const appendix = text.match(/^(?:APPENDIX|APP\.?) ?([A-F]) ?(\d+(?:\.\d+)*)$/);
+  if (appendix) return `APPENDIX ${appendix[1]}${appendix[2]}`;
+  if (/^(?:PG[. ]\d+|DSG[. ](?:[A-L]|NOTES A-C|PREAMBLE|APPENDIX 1))$/.test(text)) {
+    return text.replace(/^(PG|DSG) /, "$1.");
+  }
+  return null;
+}

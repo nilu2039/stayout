@@ -86,3 +86,27 @@ def test_letter_without_a_decision_heading() -> None:
     assert explorer.ruling(letter) == "Car 1 may start."
     letter.decision_text = "No further action."
     assert explorer.ruling(letter) == letter.decision_text
+
+
+def test_appendix_uses_only_its_latest_parts_in_numeric_order() -> None:
+    db = Mock(spec=Session)
+    article = RegulationChunk(ref="B1.1", issue=9, text="ordinary article")
+    parts = [
+        RegulationChunk(
+            ref=f"APPENDIX B1.{number}",
+            kind="appendix",
+            parent_article="APPENDIX B1",
+            text=str(number),
+            issue=issue,
+            pages=[number],
+        )
+        for issue, number in [(8, 3), (9, 1), (9, 10), (9, 2)]
+    ]
+    db.scalars.return_value = [article, *parts]
+    refs = ["APPENDIX B1", "APPENDIX B1.1", "B1.1"]
+    sources = dict(explorer.articles(db, refs))
+    whole = sources["APPENDIX B1"]
+    assert whole and whole.ref == "APPENDIX B1" and whole.issue == 9
+    assert whole.text == "1\n2\n10" and whole.pages == [1, 2, 10]
+    assert sources["APPENDIX B1.1"] is parts[1]
+    assert sources["B1.1"] is article

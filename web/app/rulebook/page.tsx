@@ -4,8 +4,8 @@ import { DecisionList } from "@/components/decision-list";
 import { ExplainRule } from "@/components/explain-rule";
 import { SiteShell } from "@/components/site-shell";
 import { api, getByRef } from "@/lib/api";
-import { rulePath, ruleSource, sectionPath, sections } from "@/lib/rulebook";
-import { ruleDetailSchema, rulePageSchema } from "@/lib/schemas";
+import { rulePath, ruleSource, searchReference, sectionPath, sections } from "@/lib/rulebook";
+import { ruleDetailSchema, rulePageSchema, type RuleDetail } from "@/lib/schemas";
 
 export const metadata = {
   title: "Interactive Rulebook · Undercut",
@@ -29,10 +29,16 @@ export default function Page(props: PageProps<"/rulebook">) {
 
 async function Rulebook({ searchParams }: PageProps<"/rulebook">) {
   const params = await searchParams;
-  if (typeof params.ref === "string" && params.ref) return <Article citation={params.ref} />;
+  const q = typeof params.q === "string" ? params.q.trim().slice(0, 120) : "";
+  const explicit = typeof params.ref === "string" && params.ref;
+  const citation = explicit || searchReference(q);
+  if (citation) {
+    const rule = citation.length <= 80 ? await getByRef("/rules/detail", citation, ruleDetailSchema) : null;
+    if (rule || explicit) return <Article citation={citation} rule={rule} />;
+    // An incomplete ID can still match several entries in the section index.
+  }
   const section = typeof params.section === "string" && sections.has(params.section) ? params.section : "B";
   const { name, examples } = sections.get(section)!;
-  const q = typeof params.q === "string" ? params.q.trim().slice(0, 120) : "";
   const page = Number.isSafeInteger(Number(params.page)) && Number(params.page) > 0 ? Number(params.page) : 1;
   const result = await api.get<unknown>("/rules", { params: { section, q, page } });
   const { total, entries } = rulePageSchema.parse(result.data);
@@ -58,11 +64,11 @@ async function Rulebook({ searchParams }: PageProps<"/rulebook">) {
         <section className="min-w-0">
           <h2 className="text-2xl font-bold">{name}</h2>
           <p id="search-help" className="mt-1 text-sm text-muted-foreground">
-            Search this section by article ID, heading or exact phrase from the text.
+            Enter an article ID from any section, or search this section by heading or exact phrase.
           </p>
           <form action="/rulebook" key={section + q} className="mt-4 flex gap-2">
             <input type="hidden" name="section" value={section} />
-            <input type="search" name="q" defaultValue={q} maxLength={120} aria-label={`Search ${name}`} aria-describedby="search-help"
+            <input type="search" name="q" defaultValue={q} maxLength={120} aria-label={`Find an article or search ${name}`} aria-describedby="search-help"
               placeholder={`e.g. ${examples[0]} or ${examples[1].toLowerCase()}`} className="min-w-0 flex-1 rounded-lg border bg-card px-3 py-3" />
             <button className="cursor-pointer rounded-lg bg-primary px-4 font-semibold text-white hover:bg-link">Search</button>
           </form>
@@ -108,13 +114,13 @@ async function Rulebook({ searchParams }: PageProps<"/rulebook">) {
   );
 }
 
-async function Article({ citation }: { citation: string }) {
-  const rule = citation.length <= 80 ? await getByRef("/rules/detail", citation, ruleDetailSchema) : null;
+function Article({ citation, rule }: { citation: string; rule: RuleDetail | null }) {
   if (!rule) return <>
     <Link href="/rulebook">← Rulebook</Link>
     <h1 className="report-heading wrap-anywhere">{citation}</h1>
     <p>This article’s wording is unavailable in the 2026 archive. Check the original FIA document.</p>
   </>;
+  const appendix = rule.ref.match(/^(APPENDIX [A-F]\d+)\.\d+$/)?.[1];
   const source = ruleSource(rule);
   const guidance = rule.doc_type === "guideline";
   return (
@@ -126,6 +132,9 @@ async function Article({ citation }: { citation: string }) {
         </strong> · 2026</p>
         <h1 className={headline + " wrap-anywhere"}>{rule.ref}</h1>
         {citation !== rule.ref && <p className="mt-2 text-sm">Showing the archived source for {citation}.</p>}
+        {appendix && <p className="mt-2 text-sm">
+          This is an excerpt. <Link href={rulePath(appendix)}>Read the full appendix and see its citations →</Link>
+        </p>}
         <p className="mt-4 font-mono text-xs text-faint">{rule.part}</p>
         <p className="mt-1 text-xl font-semibold">{rule.title}</p>
         <p className="my-5 text-sm text-muted-foreground">Latest archived issue {rule.issue}
@@ -148,14 +157,15 @@ async function Article({ citation }: { citation: string }) {
       {rule.decisions.length > 0 ? (
         <section className="mt-10">
           <h2 className="report-heading">Decisions citing {rule.ref} · {rule.decisions.length}</h2>
-          <p className="mb-4 text-sm text-muted-foreground">Includes citations to lettered clauses. Earlier rulings may use a different issue.</p>
+          <p className="mb-4 text-sm text-muted-foreground">
+            {!rule.ref.startsWith("APPENDIX ") && "Includes citations to lettered clauses. "}
+            Earlier rulings may use a different issue.
+          </p>
           <DecisionList decisions={rule.decisions} />
         </section>
       ) : (
         <p className="mt-5 text-sm text-muted-foreground">
-          {rule.ref.startsWith("APPENDIX ")
-            ? "The archive doesn’t reliably identify citations to this appendix."
-            : "No archived stewards’ decisions are linked to this reference."}
+          No archived stewards’ decisions are linked to this {appendix ? "excerpt" : "reference"}.
           {" "}<Link href="/decisions">Browse decisions →</Link>
         </p>
       )}

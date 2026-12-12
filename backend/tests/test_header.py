@@ -194,6 +194,19 @@ def test_not_from_the_stewards():
         ("breach of Appendix L, Chapter IV Art 2(d) of the FIA ISC.", ["ISC App L Ch IV 2d"]),
         ("in accordance with Article 15 of the FIA International Sporting Code", []),  # appeal boilerplate
         ("Car 44 in T17 per the F1 Regulations", []),
+        ("Appendix B1.1, B1.1 and APPENDIX B1.1", ["APPENDIX B1.1", "B1.1"]),
+        ("App. B 2.4 and Article B2.4(a)(i)", ["APPENDIX B2.4", "B2.4a"]),
+        ("Appendix B2 or approved under Article B3.1.2", ["APPENDIX B2", "B3.1.2"]),
+        ("appendix\nc3, Drawing 7 and Appendix F1.", ["APPENDIX C3", "APPENDIX F1"]),
+        ("Appendix L, Chapter IV Article 4 because the car crossed the line", ["ISC App L Ch IV 4"]),
+        ("Appendix B of the FIA International Sporting Code", []),
+        ("Appendix L, Chapter IV Article 4 of the International Sporting Code", ["ISC App L Ch IV 4"]),
+        ("Article 2.5.5 b) of Appendix H to the FIA International Sporting Code", ["ISC App H 2.5.5b"]),
+        ("Appendix H, Article 2.5.5b of the FIA International Sporting Code", ["ISC App H 2.5.5b"]),
+        (
+            "Appendix H, Article 2.5.5 of the Code, Appendix B1 and B1.1",
+            ["ISC App H 2.5.5", "APPENDIX B1", "B1.1"],
+        ),
     ],
 )
 def test_citations(text: str, expected: list[str]):

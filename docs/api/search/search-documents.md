@@ -6,7 +6,7 @@ sources or to explore.
 
 | Metadata | Value |
 | --- | --- |
-| Last updated | 2026-12-09 |
+| Last updated | 2026-12-12 |
 | Availability | All environments |
 
 ## Endpoint and access
@@ -111,10 +111,16 @@ An empty array means nothing matched (possible in `keyword` mode for unusual wor
 - Verification: [API tests](../../../backend/tests/test_api.py), [fusion tests](../../../backend/tests/test_search.py);
   retrieval quality is measured by `uv run undercut eval` (40 golden questions).
 
+## Appendix references
+
+A keyword search for `Appendix B1` boosts all its excerpts. `Appendix B1.1` boosts just that
+excerpt. An ordinary article number never receives an appendix boost.
+
 ## Changelog
 
 | Date | Change |
 | --- | --- |
+| 2026-12-12 | Added exact-match ranking for appendix references. |
 | 2026-12-09 | Results include International Sporting Code paragraphs (`kind` `regulation`, refs like `ISC 14.1.1`). |
 | 2026-12-04 | Evidence links point to `backend/` (folder renamed from `api/`). |
 | 2026-11-30 | Documented keyword, vector and hybrid search, scores and validation. |

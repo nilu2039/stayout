@@ -29,8 +29,11 @@ Use `lib/rulebook.ts` for links from reports and rulings. Keep issue and page me
 visible independently of the on-demand explanation. Production responses were checked for
 search, pagination, regulation and guidance labels, parent fallback and absent sources.
 Continue to label latest issues until historical matching is available.
+Check cross-section ID lookup with `ISC 12.4.1` from Sporting (130 decisions on 12 December).
+Keep partial IDs and phrases searchable in the current section when no exact source resolves.
 Keep three example searches per section in `lib/rulebook.ts`. Check each against `GET /rules`
 and verify that an empty result suggests a shorter phrase or another section. All 27 passed.
 Keep the original FIA PDF link independent of decision counts. Verify each new issue against
 the downloaded file before adding it to `ruleSource`. Checked Appendix B1.1 (page 85), B1.8.5,
-PG.42 and ISC 12.4.1e. Keep appendix coverage explicit until the citation parser supports it.
+PG.42 and ISC 12.4.1e. Link numbered appendix excerpts to the whole
+appendix. Verified B1.1 links to B1, including all three excerpts. Keep their citation lists separate.

@@ -58,8 +58,14 @@ When `has_replay` is true, pass the same ref to [GET /replay](../replay/get-repl
 See the [route](../../../backend/src/undercut/server/routes/decisions.py), [schemas](../../../backend/src/undercut/server/schemas.py)
 and [tests](../../../backend/tests/test_explorer.py).
 
+## Appendix references
+
+Formula 1 appendix citations retain the `APPENDIX` prefix. For a whole appendix the source
+contains its assembled text. ISC Appendix H and L citations can still have null sources.
+
 ## Changelog
 
 | Date | Change |
 | --- | --- |
+| 2026-12-12 | Distinguished appendix citations from article numbers. |
 | 2026-12-12 | Added decision details, article lookups and related rulings. |

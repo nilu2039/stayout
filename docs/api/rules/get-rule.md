@@ -60,8 +60,15 @@ The latest stored match wins. Parenthesized letters normalize to item IDs. If a 
 
 [API index](../README.md) · [Routes](../../../backend/src/undercut/server/routes/rules.py) · [Lookups](../../../backend/src/undercut/regulations/rulebook.py) · [Tests](../../../backend/tests/test_rulebook.py)
 
+## Appendix references
+
+A request for `APPENDIX B1` joins its three excerpts in numeric order from the latest issue.
+`APPENDIX B1.1` is an archive excerpt. The two requests return distinct citation lists.
+The same lookup applies to [explanations](explain-rule.md).
+
 ## Changelog
 
 | Date | Change |
 | --- | --- |
+| 2026-12-12 | Whole appendix lookups join excerpts from one issue. |
 | 2026-12-12 | Added the interactive rulebook endpoint. |

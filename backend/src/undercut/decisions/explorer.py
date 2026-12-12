@@ -129,12 +129,35 @@ def related(db: Session, decision: Decision) -> Sequence[RowMapping]:
 def articles(db: Session, refs: list[str]) -> list[tuple[str, RegulationChunk | None]]:
     # ISC lettered items are stored inside the numbered paragraph. Show the actual source ref.
     parents = {ref: re.sub(r"(?<=\d)[a-z]$", "", ref) for ref in refs}
-    chunks = db.scalars(
-        select(RegulationChunk)
-        .where(RegulationChunk.ref.in_(set(refs) | set(parents.values())))
-        .order_by(RegulationChunk.issue)
-    )
+    lookup = RegulationChunk.ref.in_(set(refs) | set(parents.values()))
+    # Appendix suffixes like B1.1 are archive chunk numbers. A citation to the whole
+    # appendix must not be attributed to one arbitrary excerpt or to Article B1.1.
+    appendices = {ref for ref in refs if re.fullmatch(r"APPENDIX [A-F]\d+", ref)}
+    if appendices:
+        lookup = lookup | RegulationChunk.parent_article.in_(appendices)
+    chunks = list(db.scalars(select(RegulationChunk).where(lookup).order_by(RegulationChunk.issue)))
     latest = {c.ref: c for c in chunks}
+    for ref in appendices:
+        parts = [c for c in chunks if c.parent_article == ref and c.kind == "appendix"]
+        if not parts or (ref in latest and latest[ref].issue >= parts[-1].issue):
+            continue
+        issue = parts[-1].issue
+        parts = sorted((c for c in parts if c.issue == issue), key=lambda c: int(c.ref.rsplit(".", 1)[1]))
+        first = parts[0]
+        latest[ref] = RegulationChunk(
+            ref=ref,
+            article=ref,
+            section=first.section,
+            kind="appendix",
+            doc_type=first.doc_type,
+            issue=first.issue,
+            issue_date=first.issue_date,
+            source_pdf=first.source_pdf,
+            part=first.part,
+            title=first.title,
+            text="\n".join(c.text for c in parts),
+            pages=sorted({page for c in parts for page in c.pages or []}),
+        )
     return [(ref, latest.get(ref) or latest.get(parent)) for ref, parent in parents.items()]
 
 

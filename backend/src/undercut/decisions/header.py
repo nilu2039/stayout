@@ -187,35 +187,38 @@ def is_decision(header: Header | None, body: Body, title: str) -> bool:
     return body.decision is not None or bool(DECISION_TITLE.match(title))
 
 
-# "B 5.13.2", "B1.6.3(a)(i)", "B1.6.2a", "B8.2.2b" -> "B5.13.2", "B1.6.3a", "B1.6.2a", "B8.2.2b".
-# Roman sub-items are dropped: regulation chunks go down to lettered items.
-CITATION = re.compile(r"\b([A-F])\s?(\d+(?:\.\d+)+)(?:\s?\(?([a-z])\)?(?![a-z]))?")
-
-
-# International Sporting Code, Appendix L (driving conduct): decisions write
-# "Appendix L, Chapter IV, Article 2 d)", the Penalty Guidelines "App. L, Ch. IV, 2(d)".
-ISC_CITATION = re.compile(
-    r"App(?:endix|\.)\s*L,?\s*(?:Chapter|Ch\.)\s*([IVX]+),?\s*(?:(?:Articles?|Art\.?)\s*)?(\d+)\s?\(?([a-z])?\)?"
-)
-
-
-# Appendix H (flag signals): "Appendix H, Article 2.5.5 b)" / Penalty Guidelines "App. H, 2.5.5(e)".
-ISC_APP_H_CITATION = re.compile(r"App(?:endix|\.)\s*H,?\s*(?:Article\s*)?(\d+(?:\.\d+)+)\s?\(?([a-z])?\)?")
-# Main-Code articles: "Article 12.4.1.e of the FIA International Sporting Code" ("FIA" optional).
-ISC_CODE_CITATION = re.compile(
-    r"Article\s+(\d+(?:\.\d+)+)\.?([a-z])?\s+of the (?:FIA )?International Sporting Code"
+# Match complete citations in a single pass. Otherwise "Appendix B1.1" also yields "B1.1"
+# and "Appendix H, Article 2.5.5b of the International Sporting Code" yields a main-Code hit.
+_APP = r"(?i:Appendix|App\.?)\s*"
+_NUMBER = r"\d+(?:\.\d+)+"
+# Keep the letter in "2 d)" or "2(d)(i)", never the 'o' in "4 of the Code".
+_ITEM = r"(?:\s?\(?[a-z]\b\)?)?"
+CITATION = re.compile(
+    rf"\b(?:"
+    rf"{_APP}(?P<appendix>[A-Fa-f]\s*\d+(?:\.\d+)*)\b"
+    rf"|{_APP}L,?\s*(?:Chapter|Ch\.)\s*(?P<chapter>[IVX]+),?\s*"
+    rf"(?:(?:Articles?|Art\.?)\s*)?(?P<conduct>\d+{_ITEM})"
+    rf"|{_APP}H,?\s*(?:Article\s*)?(?P<flag>{_NUMBER}{_ITEM})"
+    rf"|Article\s+(?P<reverse_flag>{_NUMBER}{_ITEM})\s+of\s+{_APP}H\b"
+    rf"|Article\s+(?P<code>{_NUMBER}\.?[a-z]?)\s+of the (?:FIA )?International Sporting Code"
+    rf"|(?P<article>[A-F]\s?{_NUMBER}{_ITEM})"
+    rf")"
 )
 
 
 def citations(text: str) -> list[str]:
-    """Articles cited in the text, in order, unique.
-
-    F1 regulations are normalised to the chunk IDs ("B5.13.2"); ISC references to
-    "ISC App L Ch IV 2d", "ISC App H 2.5.5b" and "ISC 12.2.1i", the same forms for decisions
-    and the Penalty Guidelines.
-    """
-    found = [f"{sec}{num}{letter or ''}" for sec, num, letter in CITATION.findall(text)]
-    found += [f"ISC App L Ch {ch} {art}{letter}" for ch, art, letter in ISC_CITATION.findall(text)]
-    found += [f"ISC App H {num}{letter}" for num, letter in ISC_APP_H_CITATION.findall(text)]
-    found += [f"ISC {num}{letter}" for num, letter in ISC_CODE_CITATION.findall(text)]
+    """Unique stored references in reading order, preserving each document's namespace."""
+    found: list[str] = []
+    for match in CITATION.finditer(text):
+        if appendix := match["appendix"]:
+            ref = "APPENDIX " + "".join(appendix.upper().split())
+        elif conduct := match["conduct"]:
+            ref = f"ISC App L Ch {match['chapter']} " + re.sub(r"[\s()]", "", conduct)
+        elif flag := match["flag"] or match["reverse_flag"]:
+            ref = "ISC App H " + re.sub(r"[\s()]", "", flag)
+        elif code := match["code"]:
+            ref = "ISC " + re.sub(r"\.(?=[a-z]?$)", "", code)
+        else:
+            ref = re.sub(r"[\s()]", "", match["article"])
+        found.append(ref)
     return list(dict.fromkeys(found))

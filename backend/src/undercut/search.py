@@ -19,6 +19,7 @@ ID_BOOST = 1.0  # ts_rank values sit well below 1, so an exact article match alw
 
 # Same tsquery for both tables; `|` instead of `&` turns "all words" into "any word".
 _IDS = "CAST(:ids AS text[])"
+_RULE_MATCH = f"(article = ANY({_IDS}) OR (kind = 'appendix' AND parent_article = ANY({_IDS})))"
 _QUERY = "replace(plainto_tsquery('english', :q)::text, '&', '|')::tsquery"
 
 # Raw SQL on purpose (the rest of the code uses SQLAlchemy over models.py): full-text ranking with the
@@ -38,9 +39,9 @@ _KEYWORD_SQL = text(f"""
         FROM decisions
         WHERE tsv @@ {_QUERY} OR articles_cited && {_IDS}
         UNION ALL
-        SELECT {_CHUNK}, ts_rank(tsv, {_QUERY}) + CASE WHEN article = ANY({_IDS}) THEN {ID_BOOST} ELSE 0 END
+        SELECT {_CHUNK}, ts_rank(tsv, {_QUERY}) + CASE WHEN {_RULE_MATCH} THEN {ID_BOOST} ELSE 0 END
         FROM regulation_chunks
-        WHERE tsv @@ {_QUERY} OR article = ANY({_IDS})
+        WHERE tsv @@ {_QUERY} OR {_RULE_MATCH}
     ) hits
     ORDER BY score DESC
     LIMIT :k
