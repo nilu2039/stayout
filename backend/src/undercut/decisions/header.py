@@ -24,7 +24,11 @@ LABEL_ALIASES = {"Reasons": "Reason"}
 # Appeal boilerplate and the stewards' names close the last section, whichever it is.
 SECTION_END = re.compile(r"^(Note|Competitors are reminded|Decisions of the Stewards are taken)\b")
 # FIA titles have typos and stray brackets: "Infringment - Car 14 - ...", "(Infringement - ...".
-DECISION_TITLE = re.compile(r"^\W*(Infr\w*|Decision|Offence)\b", re.I)
+DECISION_TITLE = re.compile(
+    r"^(?!.*\bsummons\b)(?:\W*(?:Decision|Offence|Infr\w*)\b|.*\binfringement\b|"
+    r".*\bRight of Review Deposit Return\b)",
+    re.I,
+)
 # "No / Driver" value: "6 - Isack Hadjar" (FIA sometimes writes "06").
 DRIVER = re.compile(r"^(\d+)\s*[-–]\s*(.+)$")
 
@@ -70,6 +74,11 @@ def parse_header(text: str) -> Header | None:
     lines = normalise(text)
     if "From" not in lines:
         return None
+    # Two-column petition headers can put the recipient between the date and time.
+    if "To" in lines and "Date" in lines:
+        k = lines.index("Date")
+        if k >= 2 and lines[k - 2 : k] == ["To", "The Team Manager"] and lines[k + 3 : k + 4] == ["Time"]:
+            lines.insert(k, lines.pop(k + 2))
     i = lines.index("From")
     fields: dict[str, list[str]] = {}
     while i < len(lines) and lines[i] in HEADER_LABELS and lines[i] not in fields:
@@ -112,6 +121,9 @@ def _time(value: str | None) -> time | None:
 
 def parse_body(text: str) -> Body:
     lines = normalise(text)
+    if re.search(r"\bpetitions?\b", text, re.I):
+        if review := _petition(lines):
+            return review
     sections: dict[str, list[str]] = {}
     current: str | None = None
     for raw in lines:
@@ -143,6 +155,34 @@ def parse_body(text: str) -> Body:
         decision=get("Decision"),
         reason="\n".join(sections.get("Reason", [])) or None,
     )
+
+
+def _petition(lines: list[str]) -> Body | None:
+    """Reviews use inline rulings, numbered headings, or a single deposit order."""
+    start = next(
+        (i for i, line in enumerate(lines) if line.startswith(("Deadline:", "1. ", "DECIDE that "))), 0
+    )
+    decisions: list[str] = []
+    reasons: list[str] = []
+    target = reasons
+    for line in lines[start:]:
+        if line == "The Stewards" and decisions:
+            # Unlabelled signatures follow the final sentence on review forms.
+            while len(target) > 1 and not target[-1].endswith((".", "Sporting Code")):
+                target.pop()
+            break
+        if re.match(r"DECISION \d+$|Decision \d+:|DECIDE that ", line):
+            target = decisions
+        elif line.startswith(("Reason:", "Reasons", "Deadline:", "In summary")):
+            target = reasons
+        elif line.startswith(
+            ("Decisions of the Stewards are taken", "Competitors are reminded that they have")
+        ):
+            break
+        target.append(line)
+    if not decisions:
+        return None
+    return Body(None, None, None, None, None, None, "\n".join(decisions), "\n".join(reasons) or None)
 
 
 # A single car in a title: "Decision - Car 30 - Permission to start".
@@ -200,7 +240,7 @@ CITATION = re.compile(
     rf"(?:(?:Articles?|Art\.?)\s*)?(?P<conduct>\d+{_ITEM})"
     rf"|{_APP}H,?\s*(?:Article\s*)?(?P<flag>{_NUMBER}{_ITEM})"
     rf"|Article\s+(?P<reverse_flag>{_NUMBER}{_ITEM})\s+of\s+{_APP}H\b"
-    rf"|Article\s+(?P<code>{_NUMBER}\.?[a-z]?)\s+of the (?:FIA )?International Sporting Code"
+    rf"|Article\s+(?P<code>{_NUMBER}\.?[a-z]?)\s+of the (?:(?:FIA )?International Sporting Code|ISC\b)"
     rf"|(?P<article>[A-F]\s?{_NUMBER}{_ITEM})"
     rf")"
 )
@@ -208,6 +248,9 @@ CITATION = re.compile(
 
 def citations(text: str) -> list[str]:
     """Unique stored references in reading order, preserving each document's namespace."""
+    text = " ".join(text.split())
+    if "International Sporting Code" in text:
+        text = re.sub(r"(Article \d+(?:\.\d+)+ of the )Code\b", r"\1International Sporting Code", text)
     found: list[str] = []
     for match in CITATION.finditer(text):
         if appendix := match["appendix"]:

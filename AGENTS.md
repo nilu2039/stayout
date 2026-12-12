@@ -33,3 +33,10 @@ Original FIA links were verified for all nine issues. Cross-section article look
 verified with ISC 12.4.1 from Sporting. Appendix citations are indexed separately.
 Use `uv run undercut refresh-citations --dry-run` from backend before refreshing a season.
 The 542-document local refresh preserved labels, embeddings and replays. ISC appendix text remains missing.
+
+On 13 December 2026 the [2026 audit](docs/roadmap.md#engineering-work-across-phases)
+found six additional rulings across 23 events. All 549 local decisions have labels and embeddings.
+Incremental ingestion preserved the previous 543 rows and 195 replays. The repeat scan and
+ingest had no work pending. All 156 backend tests, Ruff and Pyright passed. Keep the append-only manifest and PDF versions together.
+See [scraper rules](CLAUDE.md#scraper-rules) for silent revisions. The Git push excludes the local archive. Production data verification
+and accounting for overturned penalties in totals remain open.

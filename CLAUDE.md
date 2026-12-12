@@ -78,10 +78,11 @@ public API returned 200 for Decisions and Rulebook.
   is read by both compose and the app. Local Redis is on 6380 (6379 is taken by another project).
 - `backend/data/raw/` (gitignored): `regulations/2026/`, `guidelines/`, `isc/` (International Sporting Code), `decisions/<season>/<event>/`
   plus `decisions/manifest.jsonl`. Originals of regs/guidelines live in
-  `~/Documents/f1-project-data`. `decisions/` holds decisions only (plus 2 Miami Technical
-  Delegate reports kept so the scraper doesn't refetch them); the non-decision PDFs from an
-  old `--all` run were moved to `~/Documents/f1-project-data/decisions-extra/` with their
-  manifest lines. Ingest opens every file in the manifest, so remove a file and its line together.
+  `~/Documents/f1-project-data`. Keep the append-only manifest with its PDFs. Ingestion uses
+  the URL and fetch time to look up the checksum of the version stored in Postgres.
+  The archive includes five Technical Delegate reports excluded from decision counts.
+  Other PDFs from an earlier `--all` run and their manifest entries live in
+  `~/Documents/f1-project-data/decisions-extra/`.
 
 ## Stack
 - FastAPI, SQLAlchemy 2.0 + Alembic (`backend/migrations`), Postgres + pgvector, Postgres FTS
@@ -203,25 +204,36 @@ public API returned 200 for Decisions and Rulebook.
   `B 5.13.2` in decisions are lettered items or spacing variants → normalise citations.
 - Decisions (`decisions/header.py`, `decisions/pipeline.py`): header and body fields from
   plain text (label line, then value lines; `\xa0` normalised). `full_text` from pymupdf4llm.
-  A decision = from The Stewards AND (a `Decision` field OR title starting Infringement /
-  Decision / Offence). Summonses and timing sheets are skipped. Citations normalised:
+  Require The Stewards as sender and a parsed decision or matching decision title.
+  Summonses, withdrawal notices and timing sheets are skipped. Citations normalised:
   `B 5.13.2`→`B5.13.2`, `B1.6.3(a)(i)`→`B1.6.3a`, Appendix L → `ISC App L Ch IV 2d`
   (same form as the Penalty Guidelines), Code articles → `ISC 12.4.1e`.
   `driver`, `car_number`, `team` come from the "No / Driver" and "Competitor" lines (single-
   driver decisions only; in multi-driver tables "Competitor" heads the table, so they stay NULL).
   `drivers` (text[], GIN) lists everyone the decision is about: `[driver]`, else the Driver column of its
   Markdown tables or "87 - Oliver Bearman – Team" lines (`header.listed_drivers`), else the driver of the car
-  in a "Car 30" title (`pipeline.fill_title_drivers`, from the season's other decisions). 536 of 539 filled;
-  empty: one headerless table (Canada FP1 doc 24), a driver change, a session stop.
+  in a "Car 30" title (`pipeline.fill_title_drivers`, from the season's other decisions). 545 of 549 filled.
+  Canada 24, a driver change, a session stop and a deposit return have no driver.
   Explicit `Appendix B1` and `App. B1.1` stay separate from ordinary articles. Match ISC
   Appendix H in either order and avoid reading the first letter of the next word as a clause.
   For parser-only changes, run `uv run undercut refresh-citations --dry-run`, then omit
   `--dry-run` to update only changed citation sets from local PDFs in one transaction.
   On 12 December, 3 of 542 lists changed (Belgium 19, Singapore 29, Britain 58). A second
   pass was clean. Deploy refreshed data separately from code. ISC appendix texts remain absent.
-  `uv run undercut ingest-decisions` replaces rows by source URL, which wipes embeddings,
-  extractions and replays for those rows; then run `uv run undercut embed`, `uv run undercut extract`
-  and `uv run undercut fetch-replays` (each only processes rows still missing).
+  On 13 December 2026 the FIA listing included Abu Dhabi 67. Review petitions use numbered
+  decisions or a deposit order. Assign a driver only when the reviewed rulings identify
+  the same driver and team. Verified Abu Dhabi 67 and Monaco 98, 99 and 105 against the PDFs.
+  Refreshing citations retained Abu Dhabi 67's five references and added ISC references to
+  Britain 83 and Belgium 13. The repeat was clean.
+- `uv run undercut ingest-decisions` selects the latest download per event and document number.
+  Matching PDF digests keep the row, embeddings, labels and replay. Changed decisions are
+  replaced in one transaction. Run `uv run undercut embed`, `uv run undercut extract` and
+  `uv run undercut fetch-replays` for missing data. The 13 December audit added six decisions
+  locally and preserved all 543 existing rows and 195 replays. A repeat wrote zero decisions.
+  A simulated reissue replaced one row in a rolled-back transaction. See the roadmap for
+  data deployment and rescinded penalty handling. All 156 backend tests, Ruff and Pyright
+  passed. Hybrid retrieval on 41 questions scored 0.63 document recall@10, 0.89 article
+  recall@10 and 0.63 MRR.
 
 ## LLM extraction (`decisions/extract.py`)
 - OpenAI `gpt-5.4-mini` via LangChain structured output fills `offence_type`, `penalty_type`,
@@ -391,9 +403,12 @@ public API returned 200 for Decisions and Rulebook.
   then `uv run undercut embed`.
 
 ## Scraper rules
-- ~1 s between requests, clear User-Agent with no personal details, skip URLs in the manifest.
+- ~1 s between requests, clear User-Agent with no personal details, read titled FIA PDF links in event rows
+  regardless of directory. New URLs and changes to the FIA publication timestamp trigger
+  downloads. For silent changes use `uv run undercut scrape --event Monaco --recheck`.
 - fia.com rate-limits downloads: ~100–120 files, then HTTP 429 (no Retry-After) for ~45 min.
   The scraper waits 60 s on a 429, skips a file after 3 tries (next run retries it), and by
-  default downloads only Infringement / Decision / Offence titles (`--all` for everything).
+  default downloads decision, offence, infringement and review deposit rulings, excluding
+  summonses. Use `--all` to include non-decision PDFs.
   For a full season use `SCRAPER_DELAY_SECONDS=3`.
 - Run by hand after each race (`uv run undercut scrape`). Scheduling comes in 2027.

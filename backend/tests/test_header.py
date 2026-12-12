@@ -222,9 +222,71 @@ def test_citations(text: str, expected: list[str]):
         ("Decision - Car 87 - Permission to start", True),
         ("Summons - Car 41 - Alleged unsafe release", False),
         ("Final Race Classification", False),
+        ("Corrected Infringement - Car 6", True),
+        ("Car 6 - Alleged Race suspension infringement", True),
+        ("MGU-K Infringement, Car 30", True),
+        ("Summons - Car 6 - Alleged infringement", False),
+        ("Competition Notes - Decision procedures", False),
     ],
 )
 def test_decision_title(title: str, expected: bool):
     from undercut.decisions.header import DECISION_TITLE
 
     assert bool(DECISION_TITLE.match(title)) is expected
+
+
+def test_petition_layout():
+    text = """From
+The Stewards
+Document
+67
+To
+The Team Manager
+Date
+12 December 2026
+McLaren Mastercard F1 Team
+Time
+09:10
+The Stewards received a petition for review of Document no. 62.
+Deadline:
+1. Article 14.4.2 of the FIA International Sporting Code applies.
+Decision 1: The petition of review is admissible.
+Reason:
+2. Article 14.1.1 of the Code applies.
+In summary
+3. The evidence was available.
+Decision 2: The petition does not
+meet the standard required.
+In accordance with Article 14.3 of the FIA International Sporting Code, this Decision 2 is
+not appealable.
+A Steward
+The Stewards"""
+    header = parse_header(text)
+    assert header and header.to == ["McLaren Mastercard F1 Team"] and header.time == time(9, 10)
+    body = parse_body(text)
+    assert body.decision and "Decision 1:" in body.decision and "Decision 2:" in body.decision
+    assert "not appealable." in body.decision and "A Steward" not in body.decision
+    assert body.reason and "The evidence was available." in body.reason
+    assert set(citations(body.reason + " " + body.decision)) == {"ISC 14.4.2", "ISC 14.1.1", "ISC 14.3"}
+
+
+def test_review_orders_and_withdrawals():
+    text = """1. The Stewards heard two petitions.
+Evidence of compliance with Article 14.1.1 of the ISC.
+DECISION 1
+46. The penalty be rescinded.
+DECISION 2
+47. Return the deposit pursuant to Article
+14.4.3 of the FIA International Sporting Code
+Competitors are reminded that they have the right to appeal."""
+    review = parse_body(text)
+    assert review.decision and "rescinded" in review.decision and "Return the deposit" in review.decision
+    assert review.reason and "Evidence" in review.reason
+    assert citations(review.decision) == ["ISC 14.4.3"]
+    assert citations(review.reason) == ["ISC 14.1.1"]
+    withdrawal = "From\nThe Stewards\nDocument\n104\nThe team withdrew its petition."
+    assert not is_decision(
+        parse_header(withdrawal), parse_body(withdrawal), "Mercedes - Withdrawal Right of Review"
+    )
+    order = "Petition for review\nDECIDE that the Deposit be returned.\nReasons\nArticle 14.4.3 of the ISC."
+    assert parse_body(order).decision == "DECIDE that the Deposit be returned."

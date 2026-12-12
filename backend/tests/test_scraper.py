@@ -83,3 +83,45 @@ def test_retry_after():
     assert retry_after("120") == 120.0
     assert retry_after(None) == 60.0
     assert retry_after("Wed, 21 Oct 2026 07:28:00 GMT") == 60.0  # HTTP-date form: fall back
+
+
+def test_event_pdf_discovery_is_independent_of_fia_directory():
+    html = """
+    <a href="/system/files/documents/review.PDF?v=1"><div class="title">DOC 67 - Decision - Review</div></a>
+    <a href="https://www.fia.com/other/ruling.pdf"><div class="title">Doc 68 - Decision</div></a>
+    <a href="https://example.org/unrelated.pdf"><div class="title">Doc 69 - Decision</div></a>
+    <a href="/other/page"><div class="title">Doc 70 - Decision</div></a>
+    <a href="/unrelated.pdf">Navigation</a>
+    """
+    docs = parse_ajax_event([{"command": "insert", "data": html}], "Abu Dhabi")
+    assert [doc.doc_number for doc in docs] == [67, 68]
+
+
+def test_republished_pdf_preserves_previous_copy(tmp_path: Path):
+    from unittest.mock import patch
+
+    import httpx
+
+    from undercut.config import Settings
+    from undercut.decisions import scraper
+
+    settings = Settings(data_dir=tmp_path)
+    link = scraper.DocLink("https://www.fia.com/docs/order.pdf", "Monaco", 1, "Decision", "12:00")
+    with (
+        patch.object(scraper, "collect_links", return_value=[link]),
+        patch.object(scraper, "PoliteClient") as client,
+    ):
+        get = client.return_value.get
+        get.return_value = httpx.Response(200, content=b"%PDF first")
+        (first,) = scraper.scrape(2026, settings=settings)
+        assert not scraper.scrape(2026, settings=settings)
+        assert get.call_count == 1
+        link.published = "12:30"
+        get.return_value = httpx.Response(200, content=b"%PDF revised")
+        (second,) = scraper.scrape(2026, settings=settings)
+        assert (settings.decisions_dir / first.filename).read_bytes() == b"%PDF first"
+        assert (settings.decisions_dir / second.filename).read_bytes() == b"%PDF revised"
+        assert not scraper.scrape(2026, settings=settings, recheck=True)
+        get.return_value = httpx.Response(200, content=b"%PDF silent change")
+        (third,) = scraper.scrape(2026, settings=settings, recheck=True)
+        assert third.sha256 != second.sha256

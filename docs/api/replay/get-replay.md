@@ -122,8 +122,8 @@ Real response for the example above, arrays cut to two samples and one car:
   message nearby have no replay.
 - OpenF1 refuses every request while any live session runs, including for past sessions, so
   `fetch-replays` fails during race weekends' sessions; re-running continues where it stopped.
-- Re-ingesting decisions (`ingest-decisions`) deletes their replays with them; run
-  `fetch-replays` again.
+- `ingest-decisions` preserves replays for unchanged PDFs. A revised ruling loses its old
+  replay. Run `fetch-replays` after extraction to match new and revised rulings.
 - Data comes from F1's timing feed via OpenF1, an unofficial community API.
 
 ## Related endpoints and evidence

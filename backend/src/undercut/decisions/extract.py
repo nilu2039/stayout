@@ -3,7 +3,7 @@
 Fills `offence_type`, `penalty_type`, `penalty_value`, `penalty_points`, `outcome` for decisions
 where `outcome` is NULL. The categories are fixed lists (see the Literal types) so consistency
 questions can be answered with SQL; `other` exists so the model never forces a fit.
-Re-ingesting decisions replaces rows, so run `undercut extract` again after ingest.
+Run `undercut extract` after ingest for new or revised decisions.
 """
 
 import logging
@@ -146,7 +146,26 @@ def apply_title_rules(title: str, result: Extraction) -> Extraction:
 
 
 def extract(title: str, decision: str | None, full_text: str) -> Extraction:
-    return apply_title_rules(title, _classify(document_text(title, decision, full_text)))
+    # Admissibility decides whether a review can proceed. It does not judge the original offence.
+    if (
+        "right of review" in title.lower()
+        and decision
+        and "petition" in decision.lower()
+        and ("admissible" in decision.lower() or decision.startswith("DECIDE that the Deposit"))
+    ):
+        return Extraction(
+            offence_type="administrative",
+            outcome="administrative",
+            penalty_type="none",
+            penalty_points=None,
+            penalty_value=None,
+        )
+    result = apply_title_rules(title, _classify(document_text(title, decision, full_text)))
+    if decision and "penalty be rescinded" in decision.lower() and "right of review" in decision.lower():
+        result.outcome = "no_further_action"
+        result.penalty_type = "none"
+        result.penalty_points = result.penalty_value = None
+    return result
 
 
 def extract_missing(limit: int | None = None) -> int:

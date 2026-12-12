@@ -9,10 +9,10 @@ How the FIA site is laid out (checked Nov 2026):
   <a class="event-title data-id-<n> use-ajax"> whose documents come from
   GET /decision-document-list/ajax/<n>, a Drupal AJAX JSON command list where one
   "insert" command holds the document-list HTML.
-- Each document is <a href="/system/files/decision-document/<name>.pdf"> with a
+- Each document is a PDF link (the directory varies) with a
   ".title" like "Doc 48 - Infringement - Car 18 - Unsafe act" and a published date.
 
-Re-runs are safe: URLs already in the manifest are skipped. Whether a document is a
+Re-runs are safe: Skip known URLs unless the FIA publication time changed. Whether a document is a
 stewards' decision ("From: The Stewards") is decided after download, by the header parser.
 """
 
@@ -28,7 +28,7 @@ from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
-from urllib.parse import unquote, urljoin
+from urllib.parse import unquote, urljoin, urlsplit
 
 import httpx
 from bs4 import BeautifulSoup, Tag
@@ -155,15 +155,20 @@ def find_f1_url(season_html: str) -> str:
 
 def _parse_doc_rows(container: Tag | BeautifulSoup, event: str) -> list[DocLink]:
     docs: list[DocLink] = []
-    for a in container.select('a[href*="/system/files/decision-document/"]'):
+    for a in container.select("a[href]"):
         title_el = a.select_one(".title")
-        href = _attr(a, "href")
-        raw_title = title_el.get_text(" ", strip=True) if title_el else Path(href).stem
+        url = urljoin("https://www.fia.com", _attr(a, "href"))
+        parts = urlsplit(url)
+        if parts.scheme != "https" or parts.netloc not in {"fia.com", "www.fia.com"}:
+            continue
+        if not parts.path.lower().endswith(".pdf") or title_el is None:
+            continue
+        raw_title = title_el.get_text(" ", strip=True)
         m = DOC_TITLE_RE.match(raw_title)
         published_el = a.select_one(".date-display-single")
         docs.append(
             DocLink(
-                url=urljoin("https://www.fia.com", href),
+                url=url,
                 event=event,
                 doc_number=int(m["num"]) if m else None,
                 title=m["title"].strip() if m else raw_title,
@@ -246,10 +251,9 @@ def scrape(
     dry_run: bool = False,
     decisions_only: bool = True,
     settings: Settings | None = None,
+    recheck: bool = False,
 ) -> list[ManifestEntry]:
-    """Download new documents. decisions_only skips titles that are not Infringement /
-    Decision / Offence: fia.com rate-limits downloads, and timing sheets, grids and
-    summonses are never loaded (a summons' content is repeated in its decision)."""
+    """Download new or republished PDFs, limiting requests to likely rulings by default."""
     settings = settings or get_settings()
     mpath = manifest_path(settings)
     seen = load_manifest(mpath)
@@ -257,7 +261,13 @@ def scrape(
     new: list[ManifestEntry] = []
     try:
         links = collect_links(client, season, event_filter)
-        new_links = [link for link in links if link.url not in seen]
+        new_links = [
+            link
+            for link in links
+            if recheck
+            or link.url not in seen
+            or (link.published and link.published != seen[link.url].get("published"))
+        ]
         todo = [link for link in new_links if DECISION_TITLE.match(link.title)] if decisions_only else new_links
         log.info(
             "%d links, %d already downloaded, %d skipped (not decisions), %d to fetch",
@@ -287,17 +297,25 @@ def scrape(
                 log.warning("not a PDF, skipping: %s", link.url)
                 continue
             dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes(resp.content)
+            digest = hashlib.sha256(resp.content).hexdigest()
+            previous = seen.get(link.url)
+            if previous and previous["sha256"] == digest and previous["published"] == link.published:
+                continue
+            # Keep the old PDF readable until ingestion commits the replacement.
+            if dest.exists() and hashlib.sha256(dest.read_bytes()).hexdigest() != digest:
+                dest = dest.with_name(f"{dest.stem}-{digest[:12]}.pdf")
+            if not dest.exists():
+                dest.write_bytes(resp.content)
             entry = ManifestEntry(
                 url=link.url,
                 event=link.event,
                 filename=str(dest.relative_to(settings.decisions_dir)),
-                fetched_at=datetime.now(UTC).isoformat(timespec="seconds"),
+                fetched_at=datetime.now(UTC).isoformat(),
                 season=season,
                 doc_number=link.doc_number,
                 title=link.title,
                 published=link.published,
-                sha256=hashlib.sha256(resp.content).hexdigest(),
+                sha256=digest,
                 bytes=len(resp.content),
             )
             # Append per file so an interrupted run keeps everything it fetched.

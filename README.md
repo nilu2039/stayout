@@ -148,9 +148,9 @@ cd web && npm install && npm run dev     # site on :3000
 
 | Command | What it does |
 |---|---|
-| `scrape` | Download stewards' decision PDFs for a season (skips ones already in the manifest) |
+| `scrape` | Download new and republished FIA decisions. Use `--event Monaco --recheck` to check for silent edits |
 | `ingest-regs` | Parse regulation and guideline PDFs into chunks and change records |
-| `ingest-decisions` | Load downloaded decisions into the database (safe to re-run) |
+| `ingest-decisions` | Load new and revised decisions. Unchanged PDFs retain labels, embeddings and replays |
 | `refresh-citations --dry-run` | Preview citation corrections from local PDFs. Omit the flag to apply them while preserving labels, embeddings and replays. |
 | `fetch-laps` | Store lap-by-lap race positions from Jolpica |
 | `fetch-replays` | Store OpenF1 incident replays for decisions that have none |
