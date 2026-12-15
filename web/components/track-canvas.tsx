@@ -8,6 +8,13 @@ const TRACK: [number, number][] = [[49,331],[68,357],[95,393],[110,415],[129,444
 const START = -28;
 const cars = ["#38c6ff", "#ff8a1f", "#c77dff", "#e1e8f3", "#38c6ff", "#ff8a1f"];
 
+const lapTime = "21s";
+const starts = ["0s", "-1s", "-5s", "-9s", "-13s", "-17s"];
+// Overlap translucent strokes ending at the car. Longer strokes form the faint, narrow tail.
+const trail = [36, 32, 28, 24, 20, 16, 12, 8].map((length, i) => (
+  <use key={length} href="#trail" strokeDasharray={`0 ${1000 - length} ${length} 0`} strokeWidth={2 + i} />
+));
+
 // Orthographic projection. Fit the rotated bounds so the entire lap stays in view.
 function project(angle: number, flat: boolean) {
   const a = angle * Math.PI / 180;
@@ -87,6 +94,7 @@ export function TrackCanvas() {
           onLostPointerCapture={() => { drag.current = null; }}>
           <defs>
             <path id="lap" d={route}/>
+            <path id="trail" d={route} pathLength="1000"/>
             <pattern id="mesh" width="45" height="45" patternUnits="userSpaceOnUse" patternTransform={`scale(1 ${flat ? 1 : 0.69}) rotate(${angle})`}>
               <path d="M45 0H0V45" fill="none" stroke="var(--mesh)" strokeOpacity=".32"/>
               <circle r="2" fill="var(--mesh)" opacity=".45"/>
@@ -110,10 +118,18 @@ export function TrackCanvas() {
             <use href="#lap" stroke="#303641" strokeWidth="15"/>
             <use href="#lap" stroke="#e2e8f0" strokeOpacity=".45" strokeDasharray="5 7"/>
           </g>
+          <g fill="none" strokeOpacity=".16" strokeLinejoin="round">
+            {cars.map((color, i) => (
+              <g key={i} stroke={color}>
+                <animate attributeName="stroke-dashoffset" from="0" to="-1000" dur={lapTime} begin={starts[i]} repeatCount="indefinite"/>
+                <use href="#trail" strokeDasharray="0 978 22 0" strokeWidth="13" strokeOpacity=".09"/>
+                {trail}
+              </g>
+            ))}
+          </g>
           {cars.map((color, i) => (
             <g key={i} fill={color}>
-              <animateMotion dur="21s" begin={`-${[0, 1, 5, 9, 13, 17][i]}s`} rotate="auto" repeatCount="indefinite"><mpath href="#lap"/></animateMotion>
-              <path d="M-52 0L-6 -5V5Z" opacity=".55"/>
+              <animateMotion dur={lapTime} begin={starts[i]} rotate="auto" repeatCount="indefinite"><mpath href="#lap"/></animateMotion>
               <g stroke="#050609" strokeLinejoin="round">
                 <path fill="#101216" d="M-8 -6h5v12h-5zM4 -6h4v12H4z"/>
                 <path d="M-10 -6h2v4l6 -2h5l2 2 5 1v-4h2V5h-2V1L5 2 3 4h-5l-6 -2v4h-2Z"/>

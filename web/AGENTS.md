@@ -41,6 +41,10 @@ The production build, lint, TypeScript and 19 tests passed. Safari and Firefox r
 
 ## Motion
 
+Keep Silverstone trails on the projected circuit with the same SVG timing as the cars.
+Chromium passed rotation, lap rollover and playback checks on 15 December 2026.
+See [Appearance](../docs/roadmap.md#appearance) for outstanding browser checks.
+
 Keep loading status text accessible and use the final control state for reduced motion.
 On 12 December 2026 Chromium passed at 1280px with motion and 320px with reduced motion.
 Checked archive search and loading, Rulebook results, replay controls, theme and copy feedback.

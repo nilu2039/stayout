@@ -19,7 +19,9 @@ current behavior, verification and remaining work. Keep shared guidance in CLAUD
 Mark implemented and verified items complete. CI/CD handles release on push.
 
 StayOut follows the device theme until the reader selects light or dark. The Silverstone
-demo follows both themes. Switching and persistence passed in Chromium on 12 December 2026. See [web guidance](web/AGENTS.md)
+demo follows both themes. Its fading trails passed Chromium checks in both views on
+15 December 2026. The local build and API health check passed that day.
+Switching and persistence passed in Chromium on 12 December 2026. See [web guidance](web/AGENTS.md)
 for the palette and remaining browser checks.
 Chromium also passed the interaction and loading checks with standard and reduced motion
 on 12 December 2026. See [Appearance](docs/roadmap.md#appearance) for coverage and pending browsers.

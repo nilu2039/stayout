@@ -16,6 +16,13 @@ After each task, update the relevant items here and the applicable agent guide. 
 
 ## Appearance
 
+- [x] Silverstone cars leave tapered, fading trails that follow the circuit in both views.
+  On 15 December 2026 Chromium verified alignment through rotation and the lap boundary,
+  pause, resume and reduced motion. Checked dark desktop and light mobile layouts.
+  Production build, lint, TypeScript and all 19 web tests passed. The local landing page and
+  Rulebook B1.8.5 returned 200. API health confirmed PostgreSQL and Redis.
+- [ ] Check trail alignment in Safari and Firefox.
+
 - [x] Added short transitions for counts, filter menus and labels, replay controls, theme icons,
   loaded results and successful link copies. Decisions and Rulebook share a loading skeleton.
   On 12 December 2026 Chromium passed at 1280px with motion and 320px with reduced motion,

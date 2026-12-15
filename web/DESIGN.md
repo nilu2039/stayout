@@ -52,7 +52,8 @@ Replays and race charts override both palettes locally with a `#101319` canvas, 
 - **Start lights** (`.lights`, `components/start-lights.tsx`): five reds light one by one while an answer
   loads, with status lines underneath. They replace any spinner.
 - **Track map** (`components/track-canvas.tsx`, landing only): an SVG projection of the British GP
-  outline with raised kerbs and animated demo laps. Drag or use the arrows to rotate, switch between
+  outline with raised kerbs and animated demo laps. Each car leaves a tapered trail in its
+  own colour that fades along the circuit. Drag or use the arrows to rotate, switch between
   overhead and angled views, or pause playback. Reduced motion starts paused. The yellow Turn 6 pin
   jumps to the decision below. The cars illustrate the circuit and do not represent incident telemetry.
 - **Motion**: answers and the loader `rise` in (0.5 s). Both turn off under `prefers-reduced-motion`.

@@ -26,7 +26,8 @@ public API returned 200 for Decisions and Rulebook.
   shadcn/ui (`components/ui/`, `components.json`), themed in `app/globals.css` by mapping shadcn's token
   names onto our colours (`@theme inline`); chart and replay styles stay plain CSS there. The site follows
   the device theme until the header toggle saves light or dark in `stayout-theme`. The Silverstone demo follows
-  the theme. Replays and race charts stay dark. Use Barlow Condensed italic for display, JetBrains Mono for labels, refs and
+  the theme. Keep its fading trails on the projected lap and share the cars’ SVG clock.
+  Replays and race charts stay dark. Use Barlow Condensed italic for display, JetBrains Mono for labels, refs and
   numbers, Inter for reading, signal red for actions and flag yellow for race control. Generic motorsport
   language only, no F1 marks. `web/DESIGN.md` is the design guide (colours, type, answer layout rules);
   keep it in step with `globals.css` and the components.
