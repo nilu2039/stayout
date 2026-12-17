@@ -48,9 +48,10 @@ public API returned 200 for Decisions and Rulebook.
   `components/home.tsx`. The address bar shows `/?q=` while waiting and `/s/<id>` once `/ask` returns its `id`.
   The page asks the question on load (served from the answer cache when warm) and `app/og/route.tsx` draws
   its link-preview image (still `/og?q=`, built by the server); `NEXT_PUBLIC_SITE_URL` (default `http://localhost:3000`)
-  makes those image URLs absolute. The first cited decision with a replay is shown open above the answer.
+  makes those image URLs absolute. An empty question box asks its placeholder example (`ask-form.tsx`). The first cited decision with a replay is shown open above the answer.
   Analytics: PostHog, initialised in `instrumentation-client.ts`; components call only `track` / `trackError`
   from `lib/analytics.ts` (never `posthog-js` directly), so a provider switch touches those two files.
+  The session recorder is bundled there (`posthog-js/dist/posthog-recorder`) so blockers matching its file name cannot stop replay.
   `lib/cite.ts` splits `[ref]` citations the same way as `answer.inline_refs`. Checks (from `web/`):
   `npm run lint`, `npx tsc --noEmit`, `npm test` (`lib/*.test.mjs`), `npm run build`. Read `web/AGENTS.md`
   first: this Next.js version differs from older docs (bundled docs in `node_modules/next/dist/docs/`).

@@ -1,4 +1,6 @@
 import posthog from "posthog-js"
+// Bundled so blockers that match the "posthog-recorder.js" file name can't stop session replay (~79 KB gzipped).
+import "posthog-js/dist/posthog-recorder"
 
 const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN?.trim()
 

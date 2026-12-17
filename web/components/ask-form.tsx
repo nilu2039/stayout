@@ -10,6 +10,8 @@ const EXAMPLES = [
   "Were track limits penalties consistent this season?",
   "What did Hadjar get in Las Vegas, and under which article?",
 ];
+// Asked when the box is empty, so the Ask button never looks dead to a visitor who hasn't typed.
+const PLACEHOLDER = "What penalty did Albon get at Silverstone?";
 
 export function AskForm({ initialQuestion = "", pending, onAsk }: {
   initialQuestion?: string;
@@ -18,11 +20,13 @@ export function AskForm({ initialQuestion = "", pending, onAsk }: {
 }) {
   const [question, setQuestion] = useState(initialQuestion);
   const field = useRef<HTMLTextAreaElement>(null);
-  const parsed = questionSchema.safeParse(question);
+  const parsed = questionSchema.safeParse(question.trim() ? question : PLACEHOLDER);
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (parsed.success && !pending) onAsk(parsed.data);
+    if (!parsed.success || pending) return;
+    setQuestion(parsed.data);
+    onAsk(parsed.data);
   }
 
   return (
@@ -40,7 +44,7 @@ export function AskForm({ initialQuestion = "", pending, onAsk }: {
           id="q"
           value={question}
           maxLength={500}
-          placeholder="What penalty did Albon get at Silverstone?"
+          placeholder={PLACEHOLDER}
           onChange={(e) => setQuestion(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) onSubmit(e);

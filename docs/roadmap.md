@@ -37,6 +37,17 @@ After each task, update the relevant items here and the applicable agent guide. 
   in Chromium, including preservation of playback and view state on theme changes.
 - [ ] Check the theme switch and narrow header in Safari and Firefox.
 
+- [x] Ask now works with an empty box: it asks the example question shown in the box and fills it in.
+  PostHog (5 to 17 December 2026) showed half of desktop home visits ending within 5 seconds and 21 of 33
+  never scrolling, while the Ask button stayed disabled until visitors typed. On 17 December Chromium showed
+  an enabled button that filled the box, updated the URL and sent `POST /ask`. Lint, TypeScript, all 19 web
+  tests and the production build passed. A full answer was not checked because the local API was not running.
+- [ ] After a week, compare the share of home visitors who ask a question and review session replays of short visits.
+- [x] Session replay records visitors whose blockers stop `posthog-recorder.js` by name: the recorder is bundled
+  in `instrumentation-client.ts` (about 79 KB gzipped). On 17 December 2026 a blocker in the user's Chrome showed
+  `(blocked:other)` for the downloaded file. With the bundle, Chromium made no recorder request, recording started
+  and snapshots were produced. Lint, TypeScript, all 19 web tests and the production build passed.
+
 ## Phase 1 — Make the data discoverable
 
 ### Decisions Explorer · Very high impact · Medium effort
