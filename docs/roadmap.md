@@ -75,8 +75,9 @@ Completed on 12 December 2026. [Browse](api/rules/list-rules.md) · [Article det
   citation lists and verified a second pass found no changes. None explicitly cited Appendix B1.
 
 Verified with the local archive, a live explanation and production-rendered pages for search,
-pagination, rules, guidance, parent fallback and missing sources. After the local API restart,
-B1.8.5 rendered with 36 citing decisions. The rulebook shows the latest
+pagination, rules, guidance, parent fallback and missing sources. After restarting the local API and site
+on 13 December 2026, health checks passed and both Appendix B1 and B1.8.5 rendered.
+B1.8.5 had 36 citing decisions. The rulebook shows the latest
 archived wording. ISC appendices remain incomplete and incident-date matching belongs to Phase 3.
 
 ### Shareable reports

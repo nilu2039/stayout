@@ -29,7 +29,8 @@ on 12 December 2026. See [Appearance](docs/roadmap.md#appearance) for coverage a
 For the [Interactive Rulebook](CLAUDE.md#api-undercutserver-run-with-uv-run-undercut-serve),
 keep the source reference, guidance status and shared explanation limits intact. The local
 archive and generated explanation were checked on 12 December 2026. After restarting the
-API, verify `/health` and `/rulebook?ref=B1.8.5` on the local site. See the roadmap for
+API, verify `/health` and `/rulebook?ref=B1.8.5` on the local site. Both passed on
+13 December 2026 alongside the full Appendix B1 page. See the roadmap for
 remaining ISC coverage and historical issue matching. Shareable reports are next. All nine sections have verified search examples.
 Original FIA links were verified for all nine issues. Cross-section article lookup was
 verified with ISC 12.4.1 from Sporting. Appendix citations are indexed separately.

@@ -279,7 +279,8 @@ public API returned 200 for Decisions and Rulebook.
   `POST /rules/explain?ref=` runs only on explicit request. Cache by source, issue and text.
   Cache misses share the /ask IP limit and daily cap. Keep the original readable during failures.
   Verified with real Postgres, Redis, a live explanation and production page requests on 12 December.
-  The restarted local API passed health, browse and detail checks for B1.8.5.
+  On 13 December 2026 the restarted local API passed health, browse and detail checks.
+  The local site rendered B1.8.5 and the full Appendix B1.
   The web rulebook resolves complete IDs across sections via /rules/detail. Unresolved queries
   fall back to a literal substring of refs, headings or wording in the chosen section via /rules.
   All 27 example links were verified against the local API on 12 December.
